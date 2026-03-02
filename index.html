@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diario de Pueblos Mágicos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-body: #F3F4F6;
+            --bg-card: #FFFFFF;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --primary: #0F766E; 
+            --accent: #E11D48; 
+            --border: #E5E7EB;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            /* Fondo elegante de puntos simulando un diario */
+            background-image: radial-gradient(#D1D5DB 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-main);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+        /* HEADER */
+        header {
+            background-color: rgba(255, 255, 255, 0.98);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 1.5rem 5%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand-title h1 {
+            font-size: 2rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            line-height: 1;
+        }
+
+        .love-subtitle {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--accent);
+            font-style: italic;
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #F9FAFB;
+            border: 1px solid var(--border);
+            border-radius: 9999px;
+            padding: 0.8rem 1.5rem;
+            width: 100%;
+            max-width: 450px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .search-bar:focus-within { 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            margin-left: 0.5rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 0.8rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+            scrollbar-width: none; 
+        }
+        .filters::-webkit-scrollbar { display: none; } 
+
+        .filter-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.6rem 1.4rem;
+            border-radius: 9999px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* GRID */
+        main {
+            padding: 3rem 5%;
+            max-width: 1600px;
+            margin: 0 auto;
+            min-height: 80vh;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 1.2rem;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            border-top: 6px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+        }
+
+        .card:hover { 
+            transform: translateY(-6px); 
+            box-shadow: var(--shadow-lg); 
+            border-top-color: var(--accent);
+        }
+
+        .card-content { display: flex; flex-direction: column; flex-grow: 1;}
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--text-main); line-height: 1.2; margin-bottom: 0.5rem;}
+        .card-state { font-size: 1rem; color: var(--text-muted); font-weight: 500;}
+
+        .badge {
+            background: #ECFDF5;
+            color: var(--primary);
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .badge-visited {
+            background-color: #10B981;
+            color: white;
+            margin-top: 0.8rem;
+            display: inline-block;
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-top: auto;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .card-meta i { color: var(--primary); font-size: 1.2rem;}
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end; 
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .modal-content {
+            background: var(--bg-card);
+            width: 100%;
+            max-width: 900px;
+            height: 90vh; 
+            border-radius: 1.5rem 1.5rem 0 0;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 3rem 2rem;
+            scroll-behavior: smooth;
+        }
+
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+
+        .btn-close {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: #F3F4F6;
+            border: 1px solid var(--border);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            z-index: 110;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-md);
+        }
+        .btn-close:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+        .modal-title { font-family: 'Playfair Display', serif; font-size: 2.8rem; margin-bottom: 0.5rem; color: var(--text-main); line-height: 1.1;}
+        .modal-tags { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1.5rem; }
+        .tag { background: #F3F4F6; padding: 0.6rem 1.2rem; border-radius: 9999px; font-size: 0.9rem; font-weight: 600; color: var(--text-muted);}
+
+        .btn-visit {
+            background-color: #F3F4F6;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 0.8rem 1.5rem;
+            border-radius: 9999px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-top: 1.5rem;
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-visit:hover { background-color: #E5E7EB; }
+        .btn-visit.active { background-color: #10B981; color: white; border-color: #10B981; }
+
+        /* Píldoras de anclaje (Navegación interna) */
+        .nav-pills {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 10px;
+        }
+        .nav-pills::-webkit-scrollbar { display: none; }
+        .pill-btn {
+            background: none;
+            border: 2px solid var(--border);
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 9999px;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* SECCIONES CONTINUAS */
+        .modal-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+        .modal-section:first-of-type { border-top: none; }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--text-main);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .section-title i { color: var(--primary); }
+
+        .desc-text { font-size: 1.15rem; line-height: 1.8; color: #374151; margin-bottom: 1.5rem; }
+        
+        .list-items { display: flex; flex-direction: column; gap: 1.2rem; }
+        .list-item {
+            display: flex; gap: 1.5rem; background: #F9FAFB; padding: 1.5rem; border-radius: 1rem; border: 1px solid var(--border);
+            transition: transform 0.2s;
+        }
+        .list-item:hover { border-color: var(--primary); }
+        .list-item i.main-icon { font-size: 1.8rem; color: var(--primary); margin-top: 0.2rem; width: 40px; text-align: center;}
+        .list-item-content h4 { font-family: 'Inter', sans-serif; font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--text-main); font-weight: 700;}
+        .list-item-content p { font-size: 1rem; color: var(--text-muted); line-height: 1.6; }
+        .ext-link { display: inline-block; margin-top: 1rem; font-size: 0.95rem; color: var(--accent); text-decoration: none; font-weight: 600;}
+        .ext-link:hover { text-decoration: underline; }
+
+        /* CHECKLIST ACTIVITIES */
+        .activity-checkbox-container {
+            display: flex; align-items: flex-start; gap: 1.5rem;
+            background: #F9FAFB; padding: 1.5rem; border-radius: 1rem; border: 1px solid var(--border); cursor: pointer;
+            transition: all 0.2s;
+        }
+        .activity-checkbox-container:hover { border-color: var(--primary); background: #F3F4F6;}
+        .activity-checkbox-container input[type="checkbox"] { width: 26px; height: 26px; margin-top: 0.2rem; accent-color: var(--primary); cursor: pointer;}
+        .activity-done { background-color: #ECFDF5; border-color: #10B981;}
+        .activity-done .list-item-content h4, .activity-done .list-item-content p { text-decoration: line-through; opacity: 0.6; }
+        .activity-done i.main-icon { color: #10B981; opacity: 0.5; }
+
+        .btn-youtube {
+            display: inline-flex; align-items: center; gap: 0.6rem;
+            background-color: #FF0000; color: white;
+            padding: 1rem 2rem; border-radius: 9999px;
+            font-size: 1.1rem; font-weight: 600; text-decoration: none;
+            margin-top: 1rem;
+            transition: background 0.3s, transform 0.3s;
+        }
+        .btn-youtube:hover { background-color: #CC0000; transform: translateY(-2px); }
+
+        @media (min-width: 768px) {
+            header { flex-direction: row; justify-content: space-between; align-items: center; }
+            .header-top { width: auto; }
+            .filters { width: auto; padding-bottom: 0; }
+            .search-bar { max-width: 350px; }
+            .modal-overlay { align-items: center; padding: 2rem; }
+            .modal-content { height: 90vh; border-radius: 1.5rem; padding: 4rem; position: relative;}
+            .btn-close { position: absolute; top: 1.5rem; right: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <div class="brand-title">
+                <h1><i class="fa-solid fa-map-location-dot"></i> MagiaMX</h1>
+                <p class="love-subtitle">para visitar pueblitos con mi hermosura 💖</p>
+            </div>
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass text-muted"></i>
+                <input type="text" id="searchInput" placeholder="Buscar destino o estado..." onkeyup="filterCatalog()">
+            </div>
+        </div>
+        <div class="filters" id="filterContainer"></div>
+    </header>
+
+    <main>
+        <div class="grid-container" id="catalogGrid"></div>
+    </main>
+
+    <!-- Modal Detalle: Scroll Continuo, sin "display: none" -->
+    <div class="modal-overlay" id="detailModal" onclick="closeModal(event)">
+        <div class="modal-content" id="modalContent" onclick="event.stopPropagation()">
+            <button class="btn-close" onclick="closeModal(event)"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="modal-title-group">
+                <h2 class="modal-title" id="modalTitle">Nombre</h2>
+                <p style="color: var(--text-muted); font-size: 1.25rem; font-weight: 500;" id="modalState">
+                    <i class="fa-solid fa-map-pin" style="color:var(--primary); margin-right:8px;"></i> Estado
+                </p>
+                <div class="modal-tags" id="modalTags"></div>
+                <button id="btnVisitTown" class="btn-visit" onclick="toggleTownVisited()">
+                    <i class="fa-regular fa-circle-check"></i> Marcar como Visitado
+                </button>
+            </div>
+
+            <!-- Navegación por anclas -->
+            <div class="nav-pills">
+                <button class="pill-btn" onclick="scrollToSection('sec-overview')">Resumen</button>
+                <button class="pill-btn" onclick="scrollToSection('sec-acts')">Checklist (10)</button>
+                <button class="pill-btn" onclick="scrollToSection('sec-food')">Dónde Comer (10)</button>
+                <button class="pill-btn" onclick="scrollToSection('sec-lodging')">Hospedaje (10)</button>
+            </div>
+
+            <!-- Todo el contenido siempre visible -->
+            <div id="sec-overview" class="modal-section">
+                <div id="modalDescContainer"></div>
+            </div>
+
+            <div id="sec-acts" class="modal-section">
+                <h3 class="section-title"><i class="fa-solid fa-list-check"></i> Checklist de Actividades</h3>
+                <div class="list-items" id="modalActs"></div>
+            </div>
+
+            <div id="sec-food" class="modal-section">
+                <h3 class="section-title"><i class="fa-solid fa-utensils"></i> Dónde Comer</h3>
+                <div class="list-items" id="modalFood"></div>
+            </div>
+
+            <div id="sec-lodging" class="modal-section">
+                <h3 class="section-title"><i class="fa-solid fa-bed"></i> Opciones de Hospedaje</h3>
+                <div class="list-items" id="modalLodging"></div>
+            </div>
+            
+        </div>
+    </div>
+
+<script>
+    const genMapLink = (query) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    
+    // BASE DE DATOS COMPLETA (18 PUEBLOS - 10 ITEMS POR CATEGORÍA CADA UNO)
+    const catalogData = [
+        // --- CIUDAD DE MÉXICO ---
+        {
+            id: 1, name: "Xochimilco", state: "Ciudad de México", category: "Tradición", distance: "Dentro de CDMX", weather: "Templado",
+            desc: "Conocido como el lugar de las flores, Xochimilco es Patrimonio de la Humanidad, famoso por sus extensos canales prehispánicos, coloridas trajineras y su atmósfera festiva inigualable.",
+            acts: [
+                { icon: "fa-ship", title: "Paseo en Trajinera", text: "Recorre los canales con mariachis y comida típica a bordo." },
+                { icon: "fa-ghost", title: "Isla de las Muñecas", text: "Una chinampa de leyenda adornada con cientos de muñecas antiguas." },
+                { icon: "fa-leaf", title: "Mercado de Plantas Cuemanco", text: "El mercado de plantas más grande de América Latina." },
+                { icon: "fa-church", title: "Parroquia San Bernardino", text: "Iglesia y exconvento del siglo XVI en el centro histórico." },
+                { icon: "fa-landmark", title: "Museo Dolores Olmedo", text: "Hacienda con obras de Diego Rivera, Frida Kahlo y pavorreales." },
+                { icon: "fa-tree", title: "Parque Ecológico Xochimilco", text: "Reserva natural protegida, ideal para rentar bicis o caminar." },
+                { icon: "fa-water", title: "Visita un Axolotario", text: "Aprende sobre la preservación del ajolote, especie endémica de la zona." },
+                { icon: "fa-beer-mug-empty", title: "Ruta de Pulquerías", text: "Visita las tradicionales pulquerías del centro como 'El Templo de Diana'." },
+                { icon: "fa-camera", title: "Rotonda de los Personajes Ilustres", text: "Descubre el arte en piedra y la historia local del barrio." },
+                { icon: "fa-building-columns", title: "Museo Arqueológico de Xochimilco", text: "Conoce las piezas encontradas en excavaciones de chinampas." }
+            ],
+            food: [
+                { title: "Mercado de Xochimilco", text: "El lugar por excelencia para degustar tlacoyos y barbacoa.", link: genMapLink("Mercado de Xochimilco") },
+                { title: "Restaurante Chantico", text: "Comida prehispánica en ambiente familiar.", link: genMapLink("Restaurante Chantico Xochimilco") },
+                { title: "Los Manantiales", text: "Clásico restaurante en forma de flor, ideal para mariscos.", link: genMapLink("Restaurante Los Manantiales Xochimilco") },
+                { title: "Tacos El Abuelo", text: "Los mejores tacos callejeros del centro.", link: genMapLink("Tacos El Abuelo Xochimilco") },
+                { title: "Fonda La Chinampa", text: "Sazón hogareño con vista a los canales.", link: genMapLink("Fonda La Chinampa") },
+                { title: "Pulquería El Templo de Diana", text: "Pulques curados exquisitos de sabores de temporada.", link: genMapLink("Pulqueria El Templo de Diana Xochimilco") },
+                { title: "Antojitos Doña Rosita", text: "Para cenar quesadillas y gorditas al comal.", link: genMapLink("Antojitos Doña Rosita Xochimilco") },
+                { title: "La Casona de Xochimilco", text: "Cocina mexicana en un ambiente virreinal hermoso.", link: genMapLink("La Casona de Xochimilco") },
+                { title: "Mariscos El Canto de las Sirenas", text: "Vuelve a la vida y ceviches para los fines de semana.", link: genMapLink("Mariscos El Canto de las Sirenas") },
+                { title: "Nieves La Dalia", text: "Nieves artesanales de limón, beso de ángel y queso.", link: genMapLink("Nieves La Dalia Xochimilco") }
+            ],
+            lodging: [
+                { title: "Casa de la Luz", text: "Boutique acogedor con encanto rústico y terraza.", link: genMapLink("Casa de la Luz Xochimilco") },
+                { title: "Hostal Cuemanco", text: "Opción accesible cerca de los embarcaderos.", link: genMapLink("Hostal Cuemanco") },
+                { title: "Boutique Xochimilco", text: "Cuidado y de atención muy personalizada.", link: genMapLink("Boutique Xochimilco") },
+                { title: "Posada del Río", text: "Vistas tranquilas alejadas del ruido céntrico.", link: genMapLink("Posada del Río Xochimilco") },
+                { title: "Cabañas Chinamperas", text: "Experiencia de dormir en medio de las chinampas.", link: genMapLink("Cabañas Xochimilco") },
+                { title: "Casa de los Abuelos", text: "Casa de huéspedes de ambiente muy cálido.", link: genMapLink("Casa de los Abuelos Xochimilco") },
+                { title: "Hotel La Noria", text: "Hotel formal y céntrico con amplios estacionamientos.", link: genMapLink("Hotel La Noria Xochimilco") },
+                { title: "Hostal de las Flores", text: "Para mochileros, cuenta con un bonito patio interior.", link: genMapLink("Hostal de las Flores Xochimilco") },
+                { title: "Posada San Antonio", text: "Lugar familiar muy limpio y de excelente trato.", link: genMapLink("Posada San Antonio Xochimilco") },
+                { title: "Fiesta Inn Periférico Sur", text: "Si prefieres comodidades ejecutivas a minutos de los canales.", link: genMapLink("Fiesta Inn Periferico Sur") }
+            ]
+        },
+        // --- OAXACA ---
+        {
+            id: 2, name: "Mazunte", state: "Oaxaca", category: "Playa", distance: "Vuelo", weather: "Tropical",
+            desc: "Pueblo costero de ambiente hippie y bohemio. Famoso mundialmente por sus atardeceres dorados en Punta Cometa y sus playas bañadas por el Pacífico.",
+            acts: [
+                { icon: "fa-sun", title: "Punta Cometa", text: "Caminata al acantilado para ver la majestuosa caída del sol." },
+                { icon: "fa-water", title: "Centro de la Tortuga", text: "Aprende sobre las especies marinas en este santuario." },
+                { icon: "fa-umbrella-beach", title: "Playa Mermejita", text: "Playa virgen de arena oscura perfecta para meditar." },
+                { icon: "fa-water", title: "Clases de Surf", text: "Aprovecha el oleaje de playas vecinas para surfear." },
+                { icon: "fa-om", title: "Retiros de Yoga", text: "Toma una sesión de sanación y meditación." },
+                { icon: "fa-fish", title: "Paseo en Lancha", text: "Contrata un bote para ir a ver delfines y ballenas." },
+                { icon: "fa-tree", title: "Manglares de Ventanilla", text: "Ecoturismo para ver cocodrilos en su hábitat natural." },
+                { icon: "fa-umbrella-beach", title: "Playa Rinconcito", text: "La playa más segura del pueblo para nadar sin tanto oleaje." },
+                { icon: "fa-bottle-droplet", title: "Cosméticos Naturales", text: "Visita la fábrica de cosméticos orgánicos hechos por locales." },
+                { icon: "fa-music", title: "Noches de Jazz y Reggae", text: "Disfruta de la música en vivo en los bares a la orilla del mar." }
+            ],
+            food: [
+                { title: "El Copal", text: "Cocina excepcional con vista total a la bahía.", link: genMapLink("Restaurante El Copal Mazunte") },
+                { title: "La Pizzería", text: "Pizzas a la leña, el punto de reunión nocturno.", link: genMapLink("La Pizzeria Mazunte") },
+                { title: "Estrella Fugaz", text: "Mariscos frescos a unos pasos del agua.", link: genMapLink("Estrella Fugaz Mazunte") },
+                { title: "Comedor Central", text: "Desayunos abundantes y sazón oaxaqueño barato.", link: genMapLink("Comedor Central Mazunte") },
+                { title: "El Pescador", text: "Ceviches, aguachiles y pescado del día.", link: genMapLink("El Pescador Mazunte") },
+                { title: "La Empanada", text: "Panadería y cafetería famosa por sus desayunos franceses.", link: genMapLink("La Empanada Mazunte") },
+                { title: "Siddhartha", text: "Comida de mar y coctelería a pie de playa.", link: genMapLink("Siddhartha Mazunte") },
+                { title: "El Secreto", text: "Opciones veganas y platillos saludables muy creativos.", link: genMapLink("El Secreto Mazunte") },
+                { title: "Cenzontle", text: "Hamburguesas artesanales y gran ambiente nocturno.", link: genMapLink("Cenzontle Mazunte") },
+                { title: "La Baguette", text: "El pan más rico del pueblo para llevar a la playa.", link: genMapLink("La Baguette Mazunte") }
+            ],
+            lodging: [
+                { title: "Zoa Hotel", text: "Resort de lujo construido sobre el acantilado.", link: genMapLink("Zoa Hotel Mazunte") },
+                { title: "Casa Pan de Miel", text: "Solo para adultos, espectacular alberca infinita.", link: genMapLink("Casa Pan de Miel") },
+                { title: "Oceano Mar", text: "En lo alto de la colina con brisa constante.", link: genMapLink("Oceano Mar Mazunte") },
+                { title: "Posada del Arquitecto", text: "Rústico e integrado directamente en la roca.", link: genMapLink("Posada del Arquitecto") },
+                { title: "Cabañas Balamjuyuc", text: "Aventurero con vistas a Punta Cometa.", link: genMapLink("Cabañas Balamjuyuc") },
+                { title: "El Copal Hotel", text: "Habitaciones elevadas que parecen inmersas en la selva.", link: genMapLink("El Copal Hotel Mazunte") },
+                { title: "Cabañas Miramar", text: "Ubicación inmejorable en primera línea de playa.", link: genMapLink("Cabañas Miramar Mazunte") },
+                { title: "Casa de Olas", text: "Boutique moderno que mezcla el cemento con palma.", link: genMapLink("Casa de Olas Mazunte") },
+                { title: "Posada Ziga", text: "Clásico hotel familiar con un restaurante excelente.", link: genMapLink("Posada Ziga Mazunte") },
+                { title: "Altamira", text: "Villas ecológicas ideales para retiros largos.", link: genMapLink("Altamira Mazunte") }
+            ]
+        },
+        {
+            id: 3, name: "Mitla", state: "Oaxaca", category: "Cultura", distance: "Vuelo", weather: "Templado",
+            desc: "Conocida como 'El Lugar de los Muertos', destaca por su impresionante zona arqueológica decorada con complejos mosaicos de grecas de piedra sin pegamento.",
+            acts: [
+                { icon: "fa-landmark", title: "Ruinas de Mitla", text: "Recorre los palacios zapotecos decorados con grecas perfectas." },
+                { icon: "fa-church", title: "Iglesia de San Pablo", text: "Templo del siglo XVI construido sobre la pirámide." },
+                { icon: "fa-bag-shopping", title: "Mercado de Artesanías", text: "Compra ropa de manta y textiles bordados a mano." },
+                { icon: "fa-martini-glass", title: "Palenques de Mezcal", text: "Visita fábricas artesanales para degustar mezcal puro." },
+                { icon: "fa-mountain", title: "Hierve el Agua", text: "Maravíllate con las cascadas petrificadas a las afueras." },
+                { icon: "fa-compass", title: "Cuevas Prehistóricas", text: "Explora las cuevas de Yagul y Mitla (Patrimonio Mundial)." },
+                { icon: "fa-rug", title: "Taller de Telar de Pedal", text: "Ve cómo crean alfombras y tapetes teñidos naturalmente." },
+                { icon: "fa-building-columns", title: "Museo Frissell", text: "Colección privada de arte zapoteco en una casona." },
+                { icon: "fa-bicycle", title: "Ciclismo de Montaña", text: "Rutas escénicas guiadas hacia los valles centrales." },
+                { icon: "fa-house", title: "Ex Hacienda Xaaga", text: "Ruinas de una antigua hacienda muy cerca del centro." }
+            ],
+            food: [
+                { title: "Comedor Doña Chica", text: "El mejor lugar para probar la tlayuda y el mole negro.", link: genMapLink("Comedor Doña Chica Mitla") },
+                { title: "Mercado Municipal", text: "Ideal para barbacoa de cazuela y chocolate de agua.", link: genMapLink("Mercado Municipal Mitla") },
+                { title: "Restaurante Donaji", text: "Comida regional zapoteca de excelente sazón.", link: genMapLink("Restaurante Donaji Mitla") },
+                { title: "El Faisán", text: "Platillos oaxaqueños servidos en un patio tradicional.", link: genMapLink("Restaurante El Faisan Mitla") },
+                { title: "Café Mitla", text: "Café de olla y pan de yema recién horneado.", link: genMapLink("Cafe Mitla") },
+                { title: "Los Danzantes Mitla", text: "Restaurante y palenque de la famosa marca de mezcal.", link: genMapLink("Los Danzantes Mitla") },
+                { title: "La Oaxaqueña", text: "Antojitos rápidos como memelas y quesillo.", link: genMapLink("La Oaxaqueña Mitla") },
+                { title: "Asador El Zapoteco", text: "Para los amantes del tasajo y la cecina asada.", link: genMapLink("Asador El Zapoteco Mitla") },
+                { title: "Tlayudas El Negro", text: "Las tlayudas gigantes más buscadas en la noche.", link: genMapLink("Tlayudas El Negro Mitla") },
+                { title: "Comedor La Tía", text: "Menú económico de comida corrida local.", link: genMapLink("Comedor La Tia Mitla") }
+            ],
+            lodging: [
+                { title: "Hacienda Don Catarino", text: "Hacienda con hermosos patios y gran servicio.", link: genMapLink("Hacienda Don Catarino Mitla") },
+                { title: "Casa Lio", text: "Habitaciones modernas con un toque muy oaxaqueño.", link: genMapLink("Casa Lio Mitla") },
+                { title: "Hotel Zapoteco", text: "Opción muy céntrica y amigable con el bolsillo.", link: genMapLink("Hotel Zapoteco Mitla") },
+                { title: "Posada de la Cruz", text: "Hospedaje muy limpio, silencioso y tranquilo.", link: genMapLink("Posada de la Cruz Mitla") },
+                { title: "Cabañas Mitla", text: "Retiro rústico a las afueras para desconectar.", link: genMapLink("Cabañas Mitla") },
+                { title: "Hotel San Judas", text: "Clásico para viajeros y familias grandes.", link: genMapLink("Hotel San Judas Mitla") },
+                { title: "Hacienda de Mitla", text: "Elegante y con alberca para el clima caluroso.", link: genMapLink("Hacienda de Mitla") },
+                { title: "Posada del Valle", text: "Habitaciones sencillas, céntricas y funcionales.", link: genMapLink("Posada del Valle Mitla") },
+                { title: "Casa de Huéspedes", text: "Trato directo y cálido con familias del pueblo.", link: genMapLink("Casa de Huéspedes Mitla") },
+                { title: "Hotel Las Bugambilias", text: "Destaca por sus áreas verdes bien cuidadas.", link: genMapLink("Hotel Las Bugambilias Mitla") }
+            ]
+        },
+        // --- SAN LUIS POTOSÍ ---
+        {
+            id: 4, name: "Real de Catorce", state: "San Luis Potosí", category: "Desierto", distance: "6 horas", weather: "Frío",
+            desc: "Pueblo minero petrificado en el tiempo. Se accede por el oscuro Túnel Ogarrio. Sus construcciones en ruinas y aura mística lo hacen increíblemente mágico.",
+            acts: [
+                { icon: "fa-road", title: "Túnel Ogarrio", text: "Entrada única al pueblo por un túnel de 3km en la roca." },
+                { icon: "fa-car", title: "Safari en Willys", text: "Sube al techo de estos jeeps para recorrer el desierto." },
+                { icon: "fa-ghost", title: "Pueblo Fantasma", text: "Sube a las ruinas imponentes de minas abandonadas." },
+                { icon: "fa-mountain", title: "Cerro Quemado", text: "Montaña sagrada huichol y fuerte centro energético." },
+                { icon: "fa-landmark", title: "Antiguo Palenque", text: "Anfiteatro de piedra con acústica sorprendente." },
+                { icon: "fa-building-columns", title: "Casa de Moneda", text: "Museo que muestra la riqueza del antiguo Real." },
+                { icon: "fa-cross", title: "Panteón de San Francisco", text: "Antiguo cementerio con lápidas del siglo XIX." },
+                { icon: "fa-tree", title: "Plaza Hidalgo", text: "Corazón del pueblo rodeado de herrería y jardines." },
+                { icon: "fa-helmet-safety", title: "Mina Padre Flores", text: "Excursión a caballo a otra mina histórica." },
+                { icon: "fa-horse", title: "Cabalgata al desierto", text: "Renta caballos para bajar hacia Estación Catorce." }
+            ],
+            food: [
+                { title: "Mesón de la Abundancia", text: "Elegante restaurante en una casona histórica.", link: genMapLink("Meson de la Abundancia Real de Catorce") },
+                { title: "El Cactus", text: "Cocina italiana famosa por sus pastas y ambiente.", link: genMapLink("Restaurante El Cactus Real de Catorce") },
+                { title: "El Real", text: "Famoso por enchiladas potosinas y asado de boda.", link: genMapLink("Restaurante El Real Real de Catorce") },
+                { title: "Doña Chuy", text: "Sazón casero con guisos típicos a gran precio.", link: genMapLink("Fonda Doña Chuy Real de Catorce") },
+                { title: "Café de Mineros", text: "Bohemio, perfecto para tomar chocolate caliente.", link: genMapLink("Cafe de los Mineros Real de Catorce") },
+                { title: "El Refugio Restaurante", text: "Excelente sazón con vistas panorámicas al cañón.", link: genMapLink("Restaurante El Refugio Real de Catorce") },
+                { title: "La Parroquia", text: "Un clásico frente a la iglesia para cenar ligero.", link: genMapLink("Restaurante La Parroquia Real de Catorce") },
+                { title: "Gorditas de Horno", text: "Búscalas en las calles, son el antojito rey del pueblo.", link: genMapLink("Gorditas Real de Catorce") },
+                { title: "Asador Catorce", text: "Buenos cortes de carne para calmar el frío.", link: genMapLink("Asador Catorce") },
+                { title: "Restaurante El Templo", text: "Lugar ecléctico y muy instagrameable para cenar.", link: genMapLink("Restaurante El Templo Real de Catorce") }
+            ],
+            lodging: [
+                { title: "Mesón de la Abundancia", text: "Captura el lujo de la antigua época minera.", link: genMapLink("Hotel Meson de la Abundancia") },
+                { title: "Hotel Real", text: "Ubicación inmejorable en el centro del pueblo.", link: genMapLink("Hotel Real de Catorce") },
+                { title: "Ruinas del Real", text: "Paredes de piedra aparente y mucho misticismo.", link: genMapLink("Ruinas del Real") },
+                { title: "El Refugio", text: "Pequeño, acogedor y de tranquilidad inmensa.", link: genMapLink("Hotel El Refugio Real de Catorce") },
+                { title: "Casa de Huéspedes", text: "Te hace sentir habitante original del pueblo.", link: genMapLink("Casa de Huespedes Real de Catorce") },
+                { title: "Hotel El Ángel", text: "Habitaciones rústicas con chimeneas funcionales.", link: genMapLink("Hotel El Angel Real de Catorce") },
+                { title: "Posada del Minero", text: "Cómodo y tradicional, ideal para familias.", link: genMapLink("Posada del Minero Real de Catorce") },
+                { title: "Hotel San Francisco", text: "Junto a la iglesia, no podrías estar más céntrico.", link: genMapLink("Hotel San Francisco Real de Catorce") },
+                { title: "Cabañas El Desierto", text: "Para hospedarse a las afueras con vista a las estrellas.", link: genMapLink("Cabañas El Desierto") },
+                { title: "Casa del Conde", text: "Casona histórica adaptada para una gran experiencia.", link: genMapLink("Casa del Conde Real de Catorce") }
+            ]
+        },
+        {
+            id: 5, name: "Xilitla", state: "San Luis Potosí", category: "Naturaleza", distance: "5 hrs 30 min", weather: "Selvático",
+            desc: "Ubicado en el corazón de la Huasteca Potosina, famoso por el surrealismo puro que esconden sus montañas cubiertas de densa selva y cascadas espectaculares.",
+            acts: [
+                { icon: "fa-leaf", title: "Jardín Surrealista", text: "Recorre el castillo laberíntico de Edward James en la selva." },
+                { icon: "fa-water", title: "Las Pozas", text: "Nada en las cascadas y estanques naturales cristalinos." },
+                { icon: "fa-church", title: "Ex Convento Agustino", text: "La edificación religiosa más antigua de todo el estado." },
+                { icon: "fa-mug-hot", title: "Degustación de Café", text: "La región es cafetalera, visita un beneficio para probarlo." },
+                { icon: "fa-binoculars", title: "Sótano de las Huahuas", text: "Observa el abismo gigante y el vuelo de las aves al amanecer." },
+                { icon: "fa-water", title: "Cascada Los Comales", text: "Hermosa cascada muy cerca del centro del pueblo." },
+                { icon: "fa-mountain", title: "Cueva del Salitre", text: "Impresionante caverna donde puedes practicar rappel." },
+                { icon: "fa-building-columns", title: "Museo Leonora Carrington", text: "Arte surrealista de la famosa pintora y escultora." },
+                { icon: "fa-tree", title: "Plaza Principal", text: "Camina y disfruta de la música y baile tradicional." },
+                { icon: "fa-music", title: "Taller de Huapango", text: "Aprende los pasos básicos del huapango huasteco." }
+            ],
+            food: [
+                { title: "Quilitl", text: "Alta cocina huasteca, imperdible probar sus bocoles.", link: genMapLink("Restaurante Quilitl Xilitla") },
+                { title: "La Huastequita", text: "Excelente lugar para comer enormes y ricos zacahuiles.", link: genMapLink("La Huastequita Xilitla") },
+                { title: "Cayo's", text: "Pizzas a la leña y pastas en un ambiente fresco.", link: genMapLink("Cayos Xilitla") },
+                { title: "Mercado Dominical", text: "Ideal para disfrutar de enchiladas huastecas con cecina.", link: genMapLink("Mercado Xilitla") },
+                { title: "Café Exilio", text: "El mejor café orgánico cultivado en el pueblo.", link: genMapLink("Cafe Exilio Xilitla") },
+                { title: "El Paraíso Huasteco", text: "Gran sazón de la región a muy buenos precios.", link: genMapLink("El Paraíso Huasteco Xilitla") },
+                { title: "La Pozolea", text: "Cenas ricas con pozole calientito de la zona.", link: genMapLink("La Pozolea Xilitla") },
+                { title: "Las Cascadas", text: "Restaurante con vista hermosa hacia la selva.", link: genMapLink("Restaurante Las Cascadas Xilitla") },
+                { title: "Fonda Doña Mary", text: "Sazón hogareño indispensable en el centro.", link: genMapLink("Fonda Doña Mary Xilitla") },
+                { title: "Los Bocoles de Oro", text: "La especialidad son los bocoles rellenos guisados.", link: genMapLink("Los Bocoles de Oro Xilitla") }
+            ],
+            lodging: [
+                { title: "Posada James", text: "Piscina y vistas hermosas inspiradas en el surrealismo.", link: genMapLink("Posada James Xilitla") },
+                { title: "Hotel Guzmán", text: "Céntrico, sumamente limpio y de tradición.", link: genMapLink("Hotel Guzman Xilitla") },
+                { title: "Cabañas Xilitla", text: "Hospedaje ecológico en medio de la naturaleza.", link: genMapLink("Cabañas Xilitla") },
+                { title: "Casa Verde", text: "Un bed and breakfast tranquilo y muy hogareño.", link: genMapLink("Casa Verde Xilitla") },
+                { title: "El Castillo", text: "A escasos minutos del jardín surrealista.", link: genMapLink("Hotel El Castillo Xilitla") },
+                { title: "Hotel Aurora", text: "Opción muy confiable, segura y cómoda en el centro.", link: genMapLink("Hotel Aurora Xilitla") },
+                { title: "Posada El Cafetal", text: "Un espacio relajante rodeado de plantas de café.", link: genMapLink("Posada El Cafetal Xilitla") },
+                { title: "Eco Resort Xilitla", text: "Lujo e inmersión selvática con máximo respeto al ambiente.", link: genMapLink("Eco Resort Xilitla") },
+                { title: "Cabañas Las Pozas", text: "Duerme con el sonido de las cascadas de fondo.", link: genMapLink("Cabañas Las Pozas Xilitla") },
+                { title: "Hostal del Sol", text: "Para viajeros jóvenes y mochileros, excelente vibra.", link: genMapLink("Hostal del Sol Xilitla") }
+            ]
+        },
+        // === ESTADO DE MÉXICO ===
+        {
+            id: 6, name: "Valle de Bravo", state: "Estado de México", category: "Lago", distance: "2 hrs 30 min", weather: "Templado",
+            desc: "Escape sofisticado. Su inmenso lago rodeado de tupidos bosques ofrece el equilibrio perfecto entre deportes acuáticos, adrenalina extrema y lujo internacional.",
+            acts: [
+                { icon: "fa-parachute-box", title: "Vuelo en Parapente", text: "Vuela en tándem desde El Peñón y maravíllate con la vista." },
+                { icon: "fa-sailboat", title: "Deportes en el Lago", text: "Renta veleros, lanchas o atrévete a esquiar en el agua." },
+                { icon: "fa-water", title: "Cascada Velo de Novia", text: "Caminata boscosa a la hermosa caída de agua en Avándaro." },
+                { icon: "fa-om", title: "Stupa de la Paz", text: "Visita el centro budista enclavado en el bosque." },
+                { icon: "fa-mountain", title: "Mirador La Peña", text: "Corta pero exigente caminata para la mejor foto de la presa." },
+                { icon: "fa-water", title: "Cascada El Molino", text: "Otra hermosa y más tranquila caída de agua cercana." },
+                { icon: "fa-tree", title: "Parque Monte Alto", text: "Rutas épicas de ciclismo de montaña y senderismo." },
+                { icon: "fa-basket-shopping", title: "Mercado de Artesanías", text: "Compra textiles y alfarería tradicional del lugar." },
+                { icon: "fa-church", title: "Carmel Maranatha", text: "Una casa de oración con arquitectura impresionante." },
+                { icon: "fa-ship", title: "Paseo en Yate", text: "Renta un yate al atardecer para festejar con música." }
+            ],
+            food: [
+                { title: "Trattoria Toscana", text: "Italiano auténtico ideal para cena romántica.", link: genMapLink("Trattoria Toscana Valle de Bravo") },
+                { title: "Los Pericos", text: "Restaurante flotante, especialistas en mariscos.", link: genMapLink("Los Pericos Valle de Bravo") },
+                { title: "Dipao", text: "Famoso por sus deliciosas pizzas a la leña.", link: genMapLink("Dipao Valle de Bravo") },
+                { title: "Soleado Cocina", text: "Terraza con mixología y cortes premium.", link: genMapLink("Soleado Cocina Valle de Bravo") },
+                { title: "Da Ciro", text: "Un clásico italiano en el corazón del pueblo.", link: genMapLink("Da Ciro Valle de Bravo") },
+                { title: "El Punto", text: "Excelentes aguachiles y vistas al lago.", link: genMapLink("El Punto Valle de Bravo") },
+                { title: "La Estación", text: "Panadería y café de especialidad inmejorables.", link: genMapLink("La Estacion Valle de Bravo") },
+                { title: "Pila Seca", text: "El mejor lugar para comer enchiladas tradicionales.", link: genMapLink("Pila Seca Valle de Bravo") },
+                { title: "Bistro 24", text: "Cocina francesa en un rincón sumamente romántico.", link: genMapLink("Bistro 24 Valle de Bravo") },
+                { title: "La Michoacana", text: "Nieves gigantes para caminar por el zócalo.", link: genMapLink("La Michoacana Valle de Bravo") }
+            ],
+            lodging: [
+                { title: "El Santuario", text: "Lujo absoluto sobre una montaña de cuarzo.", link: genMapLink("El Santuario Resort Valle de Bravo") },
+                { title: "Rodavento", text: "Glamping chic inmerso en la naturaleza.", link: genMapLink("Hotel Rodavento Valle de Bravo") },
+                { title: "Misión Grand", text: "Tradicional y con vistas directas al lago.", link: genMapLink("Hotel Misión Grand Valle de Bravo") },
+                { title: "Trece Lunas", text: "Silencioso, ideal para yoga y paz en el bosque.", link: genMapLink("Cabañas Trece Lunas") },
+                { title: "Loto Azul", text: "Hotel y spa enfocado en terapia holística.", link: genMapLink("Hotel Loto Azul") },
+                { title: "Casa Rica", text: "Boutique encantador muy cerca de la plaza.", link: genMapLink("Hotel Casa Rica Valle de Bravo") },
+                { title: "Avándaro Resort", text: "Resort de tradición con inmensas áreas verdes.", link: genMapLink("Hotel Avándaro Resort") },
+                { title: "Revi Inn", text: "Cabañas con gran vista panorámica hacia la presa.", link: genMapLink("Revi Inn Valle de Bravo") },
+                { title: "Un Muro de Niebla", text: "Arquitectura vanguardista y mucha exclusividad.", link: genMapLink("Un Muro de Niebla Valle de Bravo") },
+                { title: "Monte Alto Cabañas", text: "Integración forestal, si tu idea es alejarte de la ciudad.", link: genMapLink("Monte Alto Cabañas") }
+            ]
+        },
+        {
+            id: 7, name: "Malinalco", state: "Estado de México", category: "Cultura", distance: "2 horas", weather: "Cálido",
+            desc: "Valle místico de clima cálido donde la historia prehispánica se fusiona con la arquitectura colonial, perfecto para caminar y rodar.",
+            acts: [
+                { icon: "fa-mountain", title: "Zona Cuauhtinchán", text: "El único templo monolítico tallado en roca en América." },
+                { icon: "fa-church", title: "Convento Divino Salvador", text: "Alberga frescos indígenas pintados en el siglo XVI." },
+                { icon: "fa-bug", title: "Museo Vivo", text: "Espacio interactivo para conocer flora y fauna." },
+                { icon: "fa-shopping-basket", title: "Tianguis Dominical", text: "Ideal para comprar artesanías de madera y textiles." },
+                { icon: "fa-camera", title: "Ruta de Capillas", text: "Fotografía las hermosas capillas coloniales del barrio." },
+                { icon: "fa-horse", title: "Paseo a Caballo", text: "Recorre la cañada y los ríos a lomo de caballo." },
+                { icon: "fa-hammer", title: "Taller de Madera", text: "Mira a los artesanos tallar madera de copal." },
+                { icon: "fa-palette", title: "Galería Andrés Medina", text: "Admira el arte y pintura de exponentes locales." },
+                { icon: "fa-martini-glass", title: "Ruta del Mezcal", text: "Prueba el destilado de agave típico de esta región sur." },
+                { icon: "fa-bicycle", title: "Ciclismo de Ruta", text: "Las carreteras cálidas son un paraíso para los ciclistas." }
+            ],
+            food: [
+                { title: "Los Placeres", text: "Alta cocina mexicana frente a la plaza.", link: genMapLink("Restaurante Los Placeres Malinalco") },
+                { title: "Casa de Valentina", text: "Favorito para desayunar chilaquiles y pan dulce.", link: genMapLink("La Casa de Valentina Malinalco") },
+                { title: "Mali Gastronomía", text: "Cocina de autor con ingredientes endémicos.", link: genMapLink("Mali Gastronomia") },
+                { title: "Mestizo", text: "Fusión contemporánea y ambiente relajado.", link: genMapLink("Restaurante Mestizo") },
+                { title: "Las Palomas", text: "Comida casera muy vasta y a excelentes precios.", link: genMapLink("Las Palomas Malinalco") },
+                { title: "Punto de Fuga", text: "Pizzería y bar en una terraza con vibra espectacular.", link: genMapLink("Punto de Fuga Malinalco") },
+                { title: "Copil", text: "Gastronomía elegante y prehispánica refinada.", link: genMapLink("Copil Malinalco") },
+                { title: "Los Cauces", text: "Especialistas en truchas y mariscos de calidad.", link: genMapLink("Los Cauces Malinalco") },
+                { title: "Puente de Máscaras", text: "Para saborear antojitos debajo de árboles inmensos.", link: genMapLink("Puente de Máscaras Malinalco") },
+                { title: "Nieves Malinalco", text: "Refresca el calor con una nieve frutal artesanal.", link: genMapLink("Nieves de Malinalco") }
+            ],
+            lodging: [
+                { title: "Paradise Boutique", text: "Lujo, spa y excelentes vistas al cerro.", link: genMapLink("Paradise Hotel Boutique Malinalco") },
+                { title: "Casa Limón", text: "Habitaciones exclusivas con jardines.", link: genMapLink("Hotel Casa Limón") },
+                { title: "Hotel Marmil", text: "Opción rústica en el corazón del centro.", link: genMapLink("Hotel Marmil") },
+                { title: "Casa de Campo", text: "Tranquilidad a unas cuadras de la plaza.", link: genMapLink("Hotel Casa de Campo") },
+                { title: "Glamping Malinalco", text: "Tiendas de campaña de lujo en la naturaleza.", link: genMapLink("Glamping Malinalco") },
+                { title: "Quinta Cielo", text: "Hospedaje sofisticado ideal para descanso absoluto.", link: genMapLink("Quinta Cielo Malinalco") },
+                { title: "Jol-Iguá", text: "Cabañas holísticas de adobe para retiros espirituales.", link: genMapLink("Jol-Igua Malinalco") },
+                { title: "Casa de los Muros", text: "Estética limpia e historia en cada pared.", link: genMapLink("Casa de los Muros Malinalco") },
+                { title: "Marinalí", text: "Céntrico, cómodo y con gran atención al detalle.", link: genMapLink("Hotel Marinali Malinalco") },
+                { title: "Amate del Río", text: "Cabañas situadas directamente junto a la corriente de agua.", link: genMapLink("Cabañas Amate del Rio") }
+            ]
+        },
+        {
+            id: 8, name: "Villa del Carbón", state: "Estado de México", category: "Bosque", distance: "2 horas", weather: "Frío",
+            desc: "Rincón de vocación charra rodeado por monumentales presas y bosques de pino. Ideal para desconectar y comer deliciosa barbacoa.",
+            acts: [
+                { icon: "fa-water", title: "Presa Taxhimay", text: "Navega para ver las cúpulas de la iglesia hundida." },
+                { icon: "fa-tree", title: "Presa del Llano", text: "Haz kayak, camina o lánzate en tirolesa." },
+                { icon: "fa-shoe-prints", title: "Talleres de Piel", text: "Compra botines y chamarras de cuero artesanal." },
+                { icon: "fa-campground", title: "Llano del Jergas", text: "Ideal para picnics en el bosque profundo." },
+                { icon: "fa-mountain", title: "Cerro de la Bufa", text: "Caminata para vista panorámica de la zona." },
+                { icon: "fa-bicycle", title: "Ruta de las Presas", text: "Ruta escénica para hacer ciclismo de ruta o montaña." },
+                { icon: "fa-horse", title: "Paseo a Caballo", text: "Cabalga en las faldas de la presa de Taxhimay." },
+                { icon: "fa-shop", title: "Mercado Principal", text: "Para comprar rompopo local y dulces de leche." },
+                { icon: "fa-church", title: "Capilla Virgen Peña Francia", text: "Parroquia central de estilo románico en el zócalo." },
+                { icon: "fa-person-hiking", title: "Senderismo", text: "Explora la inmensidad de los tupidos bosques de oyamel." }
+            ],
+            food: [
+                { title: "El Rincón del Sabor", text: "Sirven el mejor mole de olla de la sierra.", link: genMapLink("El Rincon del Sabor Villa del Carbon") },
+                { title: "Los Corrales", text: "Especialistas en parrilladas y antojitos.", link: genMapLink("Restaurante Los Corrales") },
+                { title: "Restaurante Antigua", text: "Comida de sazón casera frente a la plaza.", link: genMapLink("Restaurante Antigua") },
+                { title: "Mercado Municipal", text: "Lugar para barbacoa de hoyo el domingo.", link: genMapLink("Mercado Municipal Villa del Carbon") },
+                { title: "El Chinguirito", text: "Opción económica de mariscos y comida.", link: genMapLink("El Chinguirito") },
+                { title: "La Troje", text: "Cocina mexicana en un ambiente muy rústico y cálido.", link: genMapLink("La Troje Villa del Carbon") },
+                { title: "Rincón Delicias", text: "Parrilladas y comida rápida para saciar el hambre.", link: genMapLink("Rincon de las Delicias Villa del Carbon") },
+                { title: "Asadero El Borrego", text: "Famosos choripanes y cortes al carbón al aire libre.", link: genMapLink("Asadero El Borrego Villa del Carbon") },
+                { title: "Mariscos El Kora", text: "Guisos del mar muy frescos a pesar de estar en la sierra.", link: genMapLink("Mariscos El Kora") },
+                { title: "Café El Portal", text: "Toma tus desayunos viendo a la gente pasear por el centro.", link: genMapLink("Cafe El Portal Villa del Carbon") }
+            ],
+            lodging: [
+                { title: "Cabañas Presa del Llano", text: "Cabaña rústica literalmente frente al agua.", link: genMapLink("Cabañas Presa del Llano") },
+                { title: "Cabañas El Paraíso", text: "Excelente privacidad y trato muy familiar.", link: genMapLink("Cabañas El Paraiso") },
+                { title: "Hotel Antigua", text: "Opción clásica a unos pasos de la iglesia.", link: genMapLink("Hotel Antigua Villa del Carbon") },
+                { title: "Rancho San Miguel", text: "Inmersión agroturística con caballos.", link: genMapLink("Rancho San Miguel") },
+                { title: "Hotel Centro", text: "Práctico, económico y muy peatonal.", link: genMapLink("Hotel Centro Villa del Carbon") },
+                { title: "San Jerónimo", text: "Hospedaje limpio y silencioso para familias.", link: genMapLink("Hotel San Jerónimo Villa del Carbon") },
+                { title: "Cabañas Los Pinos", text: "Escondidas en el bosque para un aislamiento total.", link: genMapLink("Cabañas Los Pinos Villa del Carbon") },
+                { title: "Posada Los Arcos", text: "Alojamiento con vista hacia la plaza principal del pueblo.", link: genMapLink("Posada Los Arcos Villa del Carbon") },
+                { title: "Cabañas La Troje", text: "Rústicas, con buena atención y chimeneas calientitas.", link: genMapLink("Cabañas La Troje Villa del Carbon") },
+                { title: "Posada del Bosque", text: "Acogedor parador para descansar a excelente precio.", link: genMapLink("Posada del Bosque Villa del Carbon") }
+            ]
+        },
+        // === HIDALGO ===
+        {
+            id: 9, name: "Huasca de Ocampo", state: "Hidalgo", category: "Naturaleza", distance: "2 hrs 15 min", weather: "Templado a Frío",
+            desc: "El primer Pueblo Mágico de México. Huasca posee un encanto místico por sus formaciones rocosas únicas, haciendas e historias de duendes.",
+            acts: [
+                { icon: "fa-cubes", title: "Prismas Basálticos", text: "Columnas geométricas de piedra bañadas por cascadas." },
+                { icon: "fa-ghost", title: "Museo Duendes", text: "Caminata nocturna llena de magia y leyendas." },
+                { icon: "fa-tree", title: "Bosque de las Truchas", text: "Parque ecoturístico para lanchas y pesca." },
+                { icon: "fa-landmark", title: "San Miguel Regla", text: "Recorre sus amplios jardines y lagos." },
+                { icon: "fa-wind", title: "Peña del Aire", text: "Caminata hacia un cañón gigantesco." },
+                { icon: "fa-cloud-sun", title: "Vuelo en Globo", text: "Asciende al amanecer para ver la hacienda desde arriba." },
+                { icon: "fa-palette", title: "Taller de Alfarería", text: "Aprende a moldear el barro rojo local." },
+                { icon: "fa-bicycle", title: "Ciclismo de Montaña", text: "Ruta desde el centro hacia los Prismas." },
+                { icon: "fa-motorcycle", title: "Tour en Cuatrimoto", text: "Renta un vehículo para enlodarte por la sierra." },
+                { icon: "fa-house", title: "Ex Hacienda Santa María", text: "Recorre los hornos inmensos y acueductos antiguos." }
+            ],
+            food: [
+                { title: "Pastes El Mago", text: "Pastes hidalguenses recién horneados.", link: genMapLink("Pastes El Mago Huasca") },
+                { title: "El Parián", text: "Chalupas y caldo de hongos en el centro.", link: genMapLink("Restaurante El Parian") },
+                { title: "Hacienda San Miguel", text: "Lujoso buffet dominical campestre.", link: genMapLink("Hacienda San Miguel Regla") },
+                { title: "Casa de la Tía", text: "Fonda tradicional con excelentes antojitos.", link: genMapLink("La Casa de la Tía") },
+                { title: "El Huarache Veloz", text: "Desayunos muy económicos y enormes.", link: genMapLink("El Huarache Veloz") },
+                { title: "Restaurante Peña del Aire", text: "Comida con la vista espectacular del cañón.", link: genMapLink("Restaurante Peña del Aire Huasca") },
+                { title: "El Sazón de la Abuela", text: "Excelente comida corrida local.", link: genMapLink("El Sazón de la Abuela Huasca") },
+                { title: "La Herradura", text: "Cortes de carne gruesos para compartir.", link: genMapLink("La Herradura Huasca") },
+                { title: "Pizzería del Bosque", text: "Pizzas rústicas al horno muy calientitas.", link: genMapLink("Pizzeria del Bosque Huasca") },
+                { title: "Café de la Parroquia", text: "Toma chocolate caliente y pan dulce.", link: genMapLink("Café de la Parroquia Huasca") }
+            ],
+            lodging: [
+                { title: "Sta. María Regla", text: "Fortaleza colonial del siglo XVIII.", link: genMapLink("Hacienda Santa Maria Regla") },
+                { title: "Glamping Huasca", text: "Domos geodésicos bajo las estrellas.", link: genMapLink("Glamping Huasca") },
+                { title: "La Casona", text: "El hotel más céntrico y tradicional.", link: genMapLink("Hotel La Casona Huasca") },
+                { title: "Tres Peñitas", text: "Hospedaje familiar a las afueras.", link: genMapLink("Hotel Tres Peñitas") },
+                { title: "Cabañas del Bosque", text: "Opción económica en inmersión total.", link: genMapLink("Cabañas del Bosque") },
+                { title: "Sierra Verde", text: "Glamping de gran lujo y formato eco-friendly.", link: genMapLink("Huasca Sierra Verde") },
+                { title: "Los Laureles", text: "Cabañas cómodas ideales para parejas.", link: genMapLink("Cabañas Los Laureles Huasca") },
+                { title: "Doña Juana", text: "Hotel confortable, pintoresco y muy limpio.", link: genMapLink("Hotel Doña Juana Huasca") },
+                { title: "Posada Don Ramón", text: "Sencillo y con excelente trato humano.", link: genMapLink("Posada Don Ramon Huasca") },
+                { title: "Cabañas Zembo", text: "Refugio espectacular en la zona más arbolada.", link: genMapLink("Cabañas Zembo Huasca") }
+            ]
+        },
+        {
+            id: 10, name: "Mineral del Chico", state: "Hidalgo", category: "Bosque", distance: "2 hrs 15 min", weather: "Frío",
+            desc: "Paraíso de montaña con aroma a pino. Antiguo pueblo minero, hoy es destino para el frío, las fogatas y el turismo de aventura extrema.",
+            acts: [
+                { icon: "fa-tree", title: "Parque Nacional", text: "Sube al Mirador Peña del Cuervo para una vista." },
+                { icon: "fa-link", title: "Vía Ferrata", text: "Escalada extrema equipada con asideros metálicos." },
+                { icon: "fa-helmet-safety", title: "Mina San Antonio", text: "Recorre los túneles guiado por mineros." },
+                { icon: "fa-fish", title: "Pesca en El Cedral", text: "Renta una lancha o pesca tu trucha." },
+                { icon: "fa-church", title: "Iglesia Purísima", text: "Arquitectura de la época de bonanza." },
+                { icon: "fa-bicycle", title: "Ciclismo Forestal", text: "Cruza el parque nacional en bici de montaña." },
+                { icon: "fa-bolt", title: "Tirolesa Diego Mateo", text: "Parque ecológico con aventuras en el aire." },
+                { icon: "fa-ghost", title: "Tour de Leyendas", text: "Recorrido nocturno por las calles mineras oscuras." },
+                { icon: "fa-campground", title: "Campamento", text: "Duerme en casas de campaña bajo pinos inmensos." },
+                { icon: "fa-person-hiking", title: "Senderismo Intenso", text: "Caminata a Las Ventanas para escaladores pro." }
+            ],
+            food: [
+                { title: "Las Manzanas", text: "Parada obligatoria para trucha al horno.", link: genMapLink("Restaurante Las Manzanas Mineral del Chico") },
+                { title: "Fonda La Tía", text: "Famosa por quesadillas gigantes de hongos.", link: genMapLink("Fonda La Tía") },
+                { title: "El Paraíso", text: "Comida corrida con antojitos hidalguenses.", link: genMapLink("Restaurante El Paraíso") },
+                { title: "El Truchero", text: "Truchas pescadas al momento junto al río.", link: genMapLink("El Truchero") },
+                { title: "Hostería El Encanto", text: "Alta cocina servida en ambiente acogedor.", link: genMapLink("Hostería El Encanto") },
+                { title: "Cabaña del Bosque", text: "Desayunos de campo frente a los paisajes.", link: genMapLink("Cabaña del Bosque Mineral del Chico") },
+                { title: "La Esperanza", text: "Rico mole de olla y café hirviendo.", link: genMapLink("Restaurante La Esperanza Mineral del Chico") },
+                { title: "Rocabosque", text: "Porciones muy abundantes para iniciar el día.", link: genMapLink("Rocabosque Mineral del Chico") },
+                { title: "El Sendero", text: "Pizzas de leña crujientes perfectas para cenar.", link: genMapLink("El Sendero Mineral del Chico") },
+                { title: "Las Adelitas", text: "Excelente barbacoa para recargar pilas.", link: genMapLink("Restaurante Las Adelitas Mineral del Chico") }
+            ],
+            lodging: [
+                { title: "Hotel El Paraíso", text: "Vistas espectaculares y chimeneas.", link: genMapLink("Hotel El Paraíso") },
+                { title: "Cabañas El Rincón", text: "Cabañas de madera rodeadas de silencio.", link: genMapLink("Cabañas El Rincon") },
+                { title: "El Escarabajo", text: "Hospedaje ecológico para desconectar.", link: genMapLink("El Escarabajo") },
+                { title: "Cabañas Llano Grande", text: "Inmersión total en la zona boscosa.", link: genMapLink("Cabañas Llano Grande") },
+                { title: "Rey Arturo", text: "Arquitectura estilo castillo medieval.", link: genMapLink("Hotel Rey Arturo") },
+                { title: "Posada El Amanecer", text: "Opción muy céntrica y de cálida atención.", link: genMapLink("Posada El Amanecer Mineral del Chico") },
+                { title: "Las Ventanas", text: "Cabañas rústicas para escaladores.", link: genMapLink("Cabañas Las Ventanas Mineral del Chico") },
+                { title: "Posada del Toronjil", text: "Para un descanso relajado e impecable.", link: genMapLink("Posada del Toronjil Mineral del Chico") },
+                { title: "Dos Aguas", text: "Campamento seguro si amas dormir en tienda.", link: genMapLink("Campamento Dos Aguas Mineral del Chico") },
+                { title: "Cabaña Escondida", text: "Ideal para retiros románticos y silenciosos.", link: genMapLink("Cabañas Escondida Mineral del Chico") }
+            ]
+        },
+        {
+            id: 11, name: "Real del Monte", state: "Hidalgo", category: "Cultura", distance: "2 horas", weather: "Frío con Neblina",
+            desc: "Pueblo minero de herencia inglesa. Famoso por sus calles inclinadas, su densa niebla, su legado arquitectónico y por ser la cuna del paste.",
+            acts: [
+                { icon: "fa-cross", title: "Panteón Inglés", text: "Cementerio histórico enclavado en la cima de un monte bosque." },
+                { icon: "fa-helmet-safety", title: "Mina de Acosta", text: "Baja 400 metros en la historia viva de la explotación de plata." },
+                { icon: "fa-pastafarianism", title: "Museo del Paste", text: "Conoce el origen británico del icónico platillo local." },
+                { icon: "fa-tree", title: "Bosque del Hiloche", text: "Área natural para caminar y absorber la neblina." },
+                { icon: "fa-church", title: "Parroquia de la Asunción", text: "El imponente centro religioso en el corazón del pueblo." },
+                { icon: "fa-helmet-safety", title: "Mina La Dificultad", text: "Gran complejo museo con las máquinas de vapor originales." },
+                { icon: "fa-camera", title: "Callejón de los Artistas", text: "Fotografía este hermoso rincón bohemio." },
+                { icon: "fa-eye", title: "Mirador de Real", text: "Sube para apreciar los tejados rojos asomando entre la niebla." },
+                { icon: "fa-gem", title: "Taller de Plata", text: "Observa y compra orfebrería de calidad minera." },
+                { icon: "fa-train-tram", title: "Paseo en Tranvía", text: "Recorre los callejones escuchando datos históricos." }
+            ],
+            food: [
+                { title: "Pastes El Portal", text: "Los pastes tradicionales más aclamados del centro.", link: genMapLink("Pastes El Portal Real del Monte") },
+                { title: "El Serranillo", text: "Restaurante especialista en asados y comida minera.", link: genMapLink("El Serranillo Real del Monte") },
+                { title: "Pasteko", text: "Una cadena que nació aquí, famosa por sus variantes dulces.", link: genMapLink("Pasteko Real del Monte") },
+                { title: "Real del Monte", text: "Famoso restaurante homónimo con excelente barbacoa.", link: genMapLink("Restaurante Real del Monte") },
+                { title: "Café Londres", text: "Churros, chocolate caliente y comida reconfortante.", link: genMapLink("Cafe Londres Real del Monte") },
+                { title: "El Paraíso Restaurante", text: "Lugar elegante para cenas completas.", link: genMapLink("Restaurante El Paraíso Real del Monte") },
+                { title: "Real del Bosque", text: "Sabores campestres en la zona del Hiloche.", link: genMapLink("Real del Bosque Real del Monte") },
+                { title: "Fonda Minera", text: "Guisos abundantes, económicos y tradicionales.", link: genMapLink("Fonda Minera Real del Monte") },
+                { title: "Restaurante El Minero", text: "Gran ambiente temático con platillos sustanciosos.", link: genMapLink("Restaurante El Minero Real del Monte") },
+                { title: "Pastes El Billar", text: "Una opción secreta de los locales con sazón original.", link: genMapLink("Pastes El Billar Real del Monte") }
+            ],
+            lodging: [
+                { title: "Hotel Posada Real", text: "Opción muy acogedora con excelente ubicación.", link: genMapLink("Posada Real Real del Monte") },
+                { title: "Alondra Boutique", text: "Hotel confortable con decoración elegante.", link: genMapLink("Alondra Boutique Real del Monte") },
+                { title: "Paraíso Real", text: "Amplio, clásico y perfecto para descansar del frío.", link: genMapLink("Hotel Paraiso Real") },
+                { title: "Hotel JYE", text: "Servicio muy atento y recámaras calientitas.", link: genMapLink("Hotel JYE") },
+                { title: "Cabañas del Minero", text: "A las afueras, para sentirte parte de la naturaleza.", link: genMapLink("Cabañas del Minero") },
+                { title: "Posada Doña Pancha", text: "Ambiente muy cálido, como de hogar de abuela.", link: genMapLink("Posada Doña Pancha Real del Monte") },
+                { title: "Hotel Victoria", text: "Céntrico y práctico para caminar por todo el lugar.", link: genMapLink("Hotel Victoria Real del Monte") },
+                { title: "Casa Pompilio", text: "Hermosa casona antigua bien adaptada.", link: genMapLink("Casa Pompilio Real del Monte") },
+                { title: "Hotel Inglés", text: "Rinde tributo al estilo arquitectónico británico.", link: genMapLink("Hotel Inglés Real del Monte") },
+                { title: "Rincón del Real", text: "Habitaciones tranquilas, silenciosas y cálidas.", link: genMapLink("Rincón del Real Real del Monte") }
+            ]
+        },
+        // === QUERÉTARO ===
+        {
+            id: 12, name: "Bernal", state: "Querétaro", category: "Relajación", distance: "3 horas", weather: "Semi-seco",
+            desc: "Pueblo diminuto que concentra energía monumental, custodiado por el tercer monolito más grande del mundo. Paraíso de buena comida callejera y vino.",
+            acts: [
+                { icon: "fa-mountain", title: "Ascenso a la Peña", text: "Caminata empinada hasta el mirador de la peña." },
+                { icon: "fa-wine-bottle", title: "Viñedos Azteca", text: "Cata vino tinto queretano en ambiente charro." },
+                { icon: "fa-mask", title: "Museo de la Máscara", text: "Colección de máscaras de todo el mundo." },
+                { icon: "fa-water", title: "Fuentes Danzantes", text: "Espectáculo nocturno en la base de la Peña." },
+                { icon: "fa-rug", title: "Telares de Pedal", text: "Observa cómo fabrican cobijas de lana." },
+                { icon: "fa-car", title: "Safari 4x4", text: "Recorre el semidesierto queretano en un todo terreno." },
+                { icon: "fa-bicycle", title: "Ciclismo", text: "Rueda por las carreteras planas y seguras hacia Cadereyta." },
+                { icon: "fa-candy-cane", title: "Casa del Dulce", text: "Degusta la repostería y natillas típicas locales." },
+                { icon: "fa-church", title: "Capilla de las Ánimas", text: "Pequeño y místico centro de oración del pueblo." },
+                { icon: "fa-shopping-bag", title: "Taller de Lana", text: "Compra tus sarapes directamente del tejedor." }
+            ],
+            food: [
+                { title: "El Mezquite", text: "Comida servida en terraza con vista al monolito.", link: genMapLink("El Mezquite Bernal") },
+                { title: "Gorditas El Negrito", text: "Auténticas gorditas de maíz quebrado.", link: genMapLink("Gorditas El Negrito Bernal") },
+                { title: "Arrayán", text: "Cocina tradicional de recetas históricas.", link: genMapLink("Arrayan Bernal") },
+                { title: "Tierras Vivas", text: "Comida saludable y pizzas a la leña.", link: genMapLink("Tierras Vivas Bernal") },
+                { title: "Piave", text: "Italiano a las faldas de la montaña.", link: genMapLink("Piave Bernal") },
+                { title: "La Mezquitería", text: "Alta cocina con otra panorámica increíble.", link: genMapLink("La Mezquitería Bernal") },
+                { title: "L'enoteka", text: "Para acompañar un buen vino con tapas finas.", link: genMapLink("L'enoteka Bernal") },
+                { title: "El Faisán", text: "Espacio muy elegante y reservado.", link: genMapLink("El Faisán Bernal") },
+                { title: "El Mirador", text: "Ubicación inmejorable antes de iniciar la subida.", link: genMapLink("Restaurante El Mirador Bernal") },
+                { title: "Doña Coco", text: "Más gorditas tradicionales hechas al comal de barro.", link: genMapLink("Gorditas Doña Coco Bernal") }
+            ],
+            lodging: [
+                { title: "Hotel Casa Tsaya", text: "Oasis de paz con vistas frontales de la peña.", link: genMapLink("Hotel Casa Tsaya Bernal") },
+                { title: "Casa Mateo", text: "Lujo absoluto, alberca y cava de vinos.", link: genMapLink("Hotel Casa Mateo Bernal") },
+                { title: "Cantar del Viento", text: "Villas sumamente románticas.", link: genMapLink("El Cantar del Viento Bernal") },
+                { title: "Hotel de Piedra", text: "Arquitectura rústica integrada al paisaje.", link: genMapLink("Hotel de Piedra Bernal") },
+                { title: "Zidada", text: "Lounge moderno con diseño espectacular.", link: genMapLink("Zidada Hotel Bernal") },
+                { title: "Parador Vernal", text: "El clásico que todos prefieren por su ubicación.", link: genMapLink("Hotel Parador Vernal") },
+                { title: "Cabañas de la Peña", text: "Punto de partida ideal para ir temprano a la cima.", link: genMapLink("Cabañas de la Peña Bernal") },
+                { title: "Rincón Sagrado", text: "Silencio y atención detallada y mística.", link: genMapLink("Hotel Rincón Sagrado Bernal") },
+                { title: "Feregrino", text: "Hospedaje contemporáneo y fresco.", link: genMapLink("Hotel Feregrino Bernal") },
+                { title: "Casa de Piedra", text: "Una casona antigua que ofrece encanto e historia.", link: genMapLink("Casa de Piedra Bernal") }
+            ]
+        },
+        {
+            id: 13, name: "Tequisquiapan", state: "Querétaro", category: "Vino", distance: "2 hrs 45 min", weather: "Cálido y Seco",
+            desc: "El corazón de la Ruta del Arte, Queso y Vino. Tequis te recibe con plazas arboladas, callejones rosados, aguas termales y hedonismo.",
+            acts: [
+                { icon: "fa-cloud-sun", title: "Vuelos en Globo", text: "Despega al amanecer y observa los viñedos." },
+                { icon: "fa-wine-glass", title: "Cava Bocanegra", text: "Cata maridada guiada en cavas subterráneas." },
+                { icon: "fa-hot-tub-person", title: "Balnearios Termales", text: "Relaja tus músculos en aguas curativas." },
+                { icon: "fa-basket-shopping", title: "Mercado de Mimbre", text: "Compra cestería tejida a mano." },
+                { icon: "fa-tree", title: "Plaza Hidalgo", text: "Caminata bajo la sombra de ahuehuetes." },
+                { icon: "fa-gem", title: "Minas de Ópalo", text: "Tour para buscar cuarzos y ópalos en la montaña." },
+                { icon: "fa-building-columns", title: "Museo Queso y Vino", text: "Aprende la historia vitivinícola de Querétaro." },
+                { icon: "fa-horse", title: "Cabalgata", text: "Atardecer a caballo entre los campos de uvas." },
+                { icon: "fa-bicycle", title: "Bici en Viñedos", text: "Rutas súper planas perfectas para rodar y beber." },
+                { icon: "fa-leaf", title: "Parque La Pila", text: "Sombra, historia y ruinas de antiguos acueductos." }
+            ],
+            food: [
+                { title: "K'puchinos", text: "Alta gastronomía queretana bajo los portales.", link: genMapLink("K'puchinos Tequisquiapan") },
+                { title: "El Maravillas", text: "Desayunos abundantes y sazón clásico.", link: genMapLink("El Maravillas Tequisquiapan") },
+                { title: "La Charamusca", text: "Panadería famosa para dulces y postres.", link: genMapLink("La Charamusca Tequisquiapan") },
+                { title: "Finca Sala Vivé", text: "Comida campestre dentro de Freixenet.", link: genMapLink("Finca Sala Vive Freixenet") },
+                { title: "Las Brasas", text: "Los mejores cortes de carne al carbón.", link: genMapLink("Las Brasas Tequisquiapan") },
+                { title: "La Antigua", text: "Pizzas de autor y ricas pastas.", link: genMapLink("La Antigua Tequisquiapan") },
+                { title: "Los Aromas", text: "Desayunos ligeros y muy sabrosos.", link: genMapLink("Los Aromas Tequisquiapan") },
+                { title: "K'aliman", text: "Gourmet relajado con mixología de autor.", link: genMapLink("K'aliman Tequisquiapan") },
+                { title: "El Vago", text: "Excelentes hamburguesas artesanales gigantes.", link: genMapLink("El Vago Tequisquiapan") },
+                { title: "Viña Doña Dolores", text: "Maridaje perfecto para celebrar en pareja.", link: genMapLink("Viña Doña Dolores Tequisquiapan") }
+            ],
+            lodging: [
+                { title: "La Casona", text: "Hotel spa con circuito de hidroterapia.", link: genMapLink("La Casona Tequisquiapan") },
+                { title: "Río Tequisquiapan", text: "Jardines cuidados y alberca central.", link: genMapLink("Hotel Rio Tequisquiapan") },
+                { title: "La Plaza", text: "Opción colonial a escasos metros del centro.", link: genMapLink("Hotel La Plaza") },
+                { title: "Casa de Vino", text: "Posada boutique de máxima exclusividad.", link: genMapLink("Casa de Vino Tequisquiapan") },
+                { title: "Del Tepeozonte", text: "Muy silencioso, trato cálido para desconectar.", link: genMapLink("Posada del Tepeozonte") },
+                { title: "Del Parque", text: "Hotel enfrente del parque La Pila, muy arbolado.", link: genMapLink("Hotel del Parque Tequisquiapan") },
+                { title: "La Duela", text: "Diseño con maderas, elegante y acogedor.", link: genMapLink("Hotel La Duela Tequisquiapan") },
+                { title: "Maridaje", text: "Concepto de hotel enfocado a la experiencia vinícola.", link: genMapLink("Hotel Maridaje Tequisquiapan") },
+                { title: "Quinta Patricia", text: "Extensas áreas para descansar con familia.", link: genMapLink("Quinta Patricia Tequisquiapan") },
+                { title: "Posada San Carlos", text: "Confiable, buena atención y muy tradicional.", link: genMapLink("Posada San Carlos Tequisquiapan") }
+            ]
+        },
+        {
+            id: 14, name: "Cadereyta", state: "Querétaro", category: "Naturaleza", distance: "3 hrs 15 min", weather: "Semi-seco",
+            desc: "Pueblo enmarcado por montañas y presas que marca la puerta de entrada a la Sierra Gorda. Destaca por poseer jardines botánicos asombrosos y presas gigantescas.",
+            acts: [
+                { icon: "fa-leaf", title: "Jardín Botánico", text: "Sorpréndete con miles de especies de cactáceas gigantes." },
+                { icon: "fa-water", title: "Presa Zimapán", text: "Navega y maravíllate con los cañones que la rodean." },
+                { icon: "fa-church", title: "Parroquia San Pedro", text: "Un bello edificio de cantera roja y estilo neoclásico." },
+                { icon: "fa-fish", title: "Campamento Tzibanzá", text: "Visita la isla turística ecoturística de la presa." },
+                { icon: "fa-camera", title: "Pilancón", text: "Pasea por el jardín y sistema de recolección de agua colonial." },
+                { icon: "fa-dungeon", title: "Grutas de la Esperanza", text: "Exploración de cuevas seguras para toda la familia." },
+                { icon: "fa-star", title: "Planetario", text: "Observa los astros en este limpio cielo queretano." },
+                { icon: "fa-gem", title: "Minas locales", text: "Busca tu propia piedra de ópalo y llévala a casa." },
+                { icon: "fa-road", title: "Ruta del Mármol", text: "Impresionantes caminos donde se extrae este material." },
+                { icon: "fa-water", title: "Cascada Velo de Novia", text: "Sí, Cadereyta también tiene una hermosa cascada escondida." }
+            ],
+            food: [
+                { title: "La Quinta", text: "Destaca por preparar un exquisito guiso de garbanzo con nopal.", link: genMapLink("Restaurante La Quinta Cadereyta") },
+                { title: "El Mesón", text: "Especializado en barbacoa y carnitas los domingos.", link: genMapLink("El Meson Cadereyta") },
+                { title: "Cenaduría Lupita", text: "Comida rápida y antojitos a un precio excepcional.", link: genMapLink("Cenaduría Lupita") },
+                { title: "Isla Tzibanzá", text: "Restaurante flotante con la mejor vista de la presa.", link: genMapLink("Isla Tzibanzá Restaurante") },
+                { title: "Café Madero", text: "Repostería local ideal para las tardes frescas.", link: genMapLink("Cafe Madero Cadereyta") },
+                { title: "El Charro", text: "Auténticas y enormes parrilladas para saciar el hambre.", link: genMapLink("Restaurante El Charro Cadereyta") },
+                { title: "Barbacoa Don Chuy", text: "Para comer barbacoa envuelta en penca magueyera.", link: genMapLink("Barbacoa Don Chuy Cadereyta") },
+                { title: "Mariscos La Presa", text: "Pescado frito del día capturado en Zimapán.", link: genMapLink("Mariscos La Presa Cadereyta") },
+                { title: "Hacienda Tovares", text: "Elegante cena en un comedor restaurado de época.", link: genMapLink("Restaurante Hacienda Tovares") },
+                { title: "Antojitos Doña Mary", text: "Cenas típicas, enchiladas queretanas y sopes deliciosos.", link: genMapLink("Antojitos Doña Mary Cadereyta") }
+            ],
+            lodging: [
+                { title: "Isla Tzibanzá", text: "Cabañas de lujo situadas literalmente en una isla de la presa.", link: genMapLink("Campamento Isla Tzibanzá") },
+                { title: "Viña del Cielo", text: "Estancia romántica rodeada de viñedos y alberca.", link: genMapLink("Hotel Viña del Cielo") },
+                { title: "Hotel Centenario", text: "Sencillo, rústico y sumamente céntrico.", link: genMapLink("Hotel Centenario Cadereyta") },
+                { title: "Hacienda Tovares", text: "Inmersión campirana en una hacienda queretana pura.", link: genMapLink("Hacienda Tovares") },
+                { title: "Posada Cadereyta", text: "Ambiente muy cálido y familiar.", link: genMapLink("Posada Cadereyta") },
+                { title: "Posada Doña Carmen", text: "Hospitalidad pura a unos pasos de la plaza.", link: genMapLink("Posada Doña Carmen Cadereyta") },
+                { title: "Cabañas Zimapán", text: "Duerme con vista directa al gigantesco cañón y presa.", link: genMapLink("Cabañas Zimapán") },
+                { title: "Eco Lodge", text: "Glamping enfocado al descanso sin dañar la naturaleza.", link: genMapLink("Eco Lodge Cadereyta") },
+                { title: "Hotel Centro", text: "Práctico y seguro para viajeros expresos.", link: genMapLink("Hotel Centro Cadereyta") },
+                { title: "Hotel Misión", text: "Arquitectura clásica y servicios de muy alto nivel.", link: genMapLink("Hotel Mision Cadereyta") }
+            ]
+        },
+        // === PUEBLA ===
+        {
+            id: 15, name: "Cholula", state: "Puebla", category: "Cultura", distance: "2 horas", weather: "Templado",
+            desc: "Ciudad vibrante donde la base piramidal más grande del mundo sirve de cimiento para una iglesia colonial. Famosa por sus cúpulas, vida universitaria y gastronomía poblana.",
+            acts: [
+                { icon: "fa-church", title: "Pirámide y Santuario", text: "Explora los túneles y sube al Santuario de la Virgen." },
+                { icon: "fa-leaf", title: "Jardín Etnobotánico", text: "Remanso de paz con especies de plantas medicinales." },
+                { icon: "fa-martini-glass", title: "Container City", text: "Zona de bares en contenedores marítimos." },
+                { icon: "fa-train-tram", title: "Tranvía Turístico", text: "Recorre las principales iglesias de la zona." },
+                { icon: "fa-palette", title: "Talavera", text: "Conoce la fabricación de esta loza con denominación." },
+                { icon: "fa-bicycle", title: "Ciclopista Recta", text: "Rodada segura para conectar la ciudad." },
+                { icon: "fa-tree", title: "Zócalo y Portales", text: "Relájate en el centro histórico colonial." },
+                { icon: "fa-paintbrush", title: "Ruta de Murales", text: "Descubre el arte urbano vibrante de la ciudad." },
+                { icon: "fa-beer-mug-empty", title: "Cata de Cerveza", text: "Prueba bebidas locales en cervecerías artesanales." },
+                { icon: "fa-church", title: "Ex Convento San Gabriel", text: "Arquitectura imponente y cúpulas doradas." }
+            ],
+            food: [
+                { title: "Ciudad Sagrada", text: "Alta cocina mexicana con vistas a la gran pirámide.", link: genMapLink("Ciudad Sagrada Cholula") },
+                { title: "Cus Cus Cous", text: "Excelente comida mediterránea bohemia.", link: genMapLink("Cus Cus Cous") },
+                { title: "Ocho30", text: "Pizzas de autor, ensaladas y ambiente hípster.", link: genMapLink("Ocho30 Cholula") },
+                { title: "La Pizzería", text: "Clásico inamovible de horno de piedra auténtico.", link: genMapLink("La Pizzeria Cholula") },
+                { title: "Recaudo", text: "Opciones saludables y menú vegano espectacular.", link: genMapLink("Recaudo Cholula") },
+                { title: "La Berenjena", text: "Pizzas artesanales con combinaciones atrevidas.", link: genMapLink("La Berenjena Cholula") },
+                { title: "Jazzatlán", text: "Cena increíble con música de jazz en vivo.", link: genMapLink("Jazzatlan Cholula") },
+                { title: "Finca San Miguel", text: "Comida poblana tradicional como pipián y mole.", link: genMapLink("Finca San Miguel Cholula") },
+                { title: "Pigina", text: "Desayunos estéticos y deliciosos panqueques.", link: genMapLink("Pigina Cholula") },
+                { title: "Corazón de San Pedro", text: "Panadería imperdible para café y pan dulce.", link: genMapLink("Corazon de San Pedro Cholula") }
+            ],
+            lodging: [
+                { title: "Villas Arqueológicas", text: "Alberca y jardines frente a la zona arqueológica.", link: genMapLink("Villas Arqueológicas Cholula") },
+                { title: "Estrella de Belem", text: "Hotel boutique de lujo con hermosa terraza.", link: genMapLink("Estrella de Belem Cholula") },
+                { title: "Hotel MS", text: "Concepto moderno ubicado frente al zócalo.", link: genMapLink("Hotel MS Cholula") },
+                { title: "Casa Calli", text: "Hospedaje tradicional con un excelente restaurante.", link: genMapLink("Casa Calli Cholula") },
+                { title: "Posada Señorial", text: "Cómodo, amplio, seguro y perfecto para familias.", link: genMapLink("Posada Señorial Cholula") },
+                { title: "Quinta Luna", text: "Boutique en una casona colonial elegante.", link: genMapLink("Quinta Luna Cholula") },
+                { title: "Xoxula", text: "Diseño de vanguardia fusionado con tradición.", link: genMapLink("Xoxula Cholula") },
+                { title: "Calli Quetzalcoatl", text: "Limpio, amigable y con toques de arquitectura precolombina.", link: genMapLink("Hotel Calli Quetzalcoatl Cholula") },
+                { title: "Hotel de la Cruz", text: "Una estancia muy relajante cerca de las cúpulas.", link: genMapLink("Hotel de la Cruz Cholula") },
+                { title: "Majikal B&B", text: "Bed and breakfast de vibra relajada y buen gusto.", link: genMapLink("Majikal B&B Cholula") }
+            ]
+        },
+        {
+            id: 16, name: "Atlixco", state: "Puebla", category: "Relajación", distance: "2 hrs 30 min", weather: "Cálido",
+            desc: "Bautizada como 'La Ciudad de las Flores', con uno de los mejores climas del mundo. Famosa por sus inmensos viveros, coloridos murales y deliciosa cecina.",
+            acts: [
+                { icon: "fa-leaf", title: "Viveros de Cabrera", text: "Piérdete entre miles de flores exóticas y orquídeas." },
+                { icon: "fa-mountain", title: "Cerro San Miguel", text: "Asciende al mirador para la mejor foto panorámica." },
+                { icon: "fa-bolt", title: "Xtremo Parque", text: "Tirolesas largas, karts y simuladores de vuelo extremo." },
+                { icon: "fa-tree", title: "Museo del Bonsái", text: "Colecciones de árboles en miniatura impresionantes." },
+                { icon: "fa-camera", title: "Jardín Mágico", text: "Tómate fotos con esculturas florales gigantescas." },
+                { icon: "fa-water-ladder", title: "Balneario Metepec", text: "Relájate en sus cálidas piscinas al aire libre." },
+                { icon: "fa-beer-mug-empty", title: "Cervecería 5 de Mayo", text: "Tour para degustar cerveza fabricada en Atlixco." },
+                { icon: "fa-brush", title: "Escaleras Anchas", text: "Fotos increíbles en el gigantesco mural pintado." },
+                { icon: "fa-water", title: "Parque Ayoa", text: "Diversión acuática perfecta si vas en familia." },
+                { icon: "fa-road", title: "Calles de Colores", text: "Paseo por las fachadas pintorescas del centro." }
+            ],
+            food: [
+                { title: "Mercado Benito Juárez", text: "El lugar auténtico para comer cecina con aguacate.", link: genMapLink("Mercado Benito Juarez Atlixco") },
+                { title: "Las Palomas", text: "De los mejores lugares para degustar el mole poblano.", link: genMapLink("Las Palomas Atlixco") },
+                { title: "Vides y Espigas", text: "Alta cocina acompañada de panadería artesanal.", link: genMapLink("Vides y Espigas") },
+                { title: "Palmira", text: "Restaurante de estilo campestre con áreas verdes.", link: genMapLink("Palmira Atlixco") },
+                { title: "La Estación", text: "Antigua estación de ferrocarril, comida internacional.", link: genMapLink("La Estacion Atlixco") },
+                { title: "La Moraleda", text: "Excelentes cortes y asados para verdaderos carnívoros.", link: genMapLink("La Moraleda Atlixco") },
+                { title: "5 de Mayo", text: "Para acompañar tu cerveza artesanal con ricas tapas.", link: genMapLink("Cervecería 5 de Mayo Atlixco") },
+                { title: "Los Ángeles", text: "Los mejores tacos árabes de la región.", link: genMapLink("Taquería Los Ángeles Atlixco") },
+                { title: "El Amigo", text: "Famoso por su extensa oferta de mariscos frescos.", link: genMapLink("El Amigo Atlixco") },
+                { title: "Mesón del Rey", text: "Antojitos mexicanos clásicos en el zócalo.", link: genMapLink("El Meson del Rey Atlixco") }
+            ],
+            lodging: [
+                { title: "Alquería de Carrión", text: "Boutique céntrico con jardines y alberca climatizada.", link: genMapLink("Alqueria de Carrion") },
+                { title: "Mansión del Conde", text: "Lujo absoluto (solo adultos) con excelentes vistas.", link: genMapLink("Mansion del Conde") },
+                { title: "Las Calandrias", text: "Jardines de gran tamaño, ideal para disfrutar el clima.", link: genMapLink("Las Calandrias") },
+                { title: "Río Colorado", text: "Rústico y pacífico ubicado a las afueras.", link: genMapLink("Hotel Rio Colorado") },
+                { title: "La Aldea", text: "Cabañas tipo chalet en zona boscosa.", link: genMapLink("La Aldea Atlixco") },
+                { title: "Rincón del Cristo", text: "Cómodo, bonito y de arquitectura muy mexicana.", link: genMapLink("Hotel Rincon del Cristo Atlixco") },
+                { title: "Grand Vía", text: "Opción ejecutiva moderna y de fácil acceso.", link: genMapLink("Grand Via Atlixco") },
+                { title: "Los Alcatraces", text: "Posada familiar ideal para descansar barato y bien.", link: genMapLink("Posada Los Alcatraces Atlixco") },
+                { title: "Cabañas La Aldea", text: "Despierta entre el sonido de las aves y pinos.", link: genMapLink("Cabañas La Aldea Atlixco") },
+                { title: "Hotel Luna", text: "Tranquilo, céntrico y enfocado al servicio al cliente.", link: genMapLink("Hotel Luna Atlixco") }
+            ]
+        },
+        {
+            id: 17, name: "Zacatlán", state: "Puebla", category: "Naturaleza", distance: "3 horas", weather: "Frío",
+            desc: "Ciudad de los relojes monumentales y sidra frutal. Zacatlán está al borde de una imponente barranca que se llena de un dramático mar de niebla espectacular.",
+            acts: [
+                { icon: "fa-eye", title: "Mirador de Cristal", text: "Camina sobre el abismo de la Barranca de los Jilgueros." },
+                { icon: "fa-cubes", title: "Piedras Encimadas", text: "Valle repleto de gigantescas y caprichosas rocas." },
+                { icon: "fa-water", title: "Cascadas Tulimán", text: "Caída de agua dividida en tres cuerpos principales." },
+                { icon: "fa-clock", title: "Reloj Floral", text: "Foto obligatoria frente a este reloj musical." },
+                { icon: "fa-wine-bottle", title: "Ruta de Sidra", text: "Catas en las fábricas de vino frutal y sidra." },
+                { icon: "fa-image", title: "Vitromurales", text: "Recorre las paredes coloridas hechas de cristal roto." },
+                { icon: "fa-clock", title: "Museo Olvera", text: "Conoce la historia de la fábrica de relojes." },
+                { icon: "fa-church", title: "Templo Franciscano", text: "Disfruta de la arquitectura del siglo XVI." },
+                { icon: "fa-bread-slice", title: "Tour Panaderías", text: "Prueba de horno en horno su famoso pan de queso." },
+                { icon: "fa-bicycle", title: "Rodada Piedras", text: "Ruta en asfalto y tierra hacia Piedras Encimadas." }
+            ],
+            food: [
+                { title: "El Mirador", text: "Disfruta comida al borde de la barranca con vista.", link: genMapLink("El Mirador Zacatlan") },
+                { title: "La Marquesita", text: "La creadora del mejor pan de queso del estado.", link: genMapLink("Panaderia La Marquesita") },
+                { title: "Los Murales", text: "Comida gourmet de la sierra norte de Puebla.", link: genMapLink("Los Murales Zacatlan") },
+                { title: "La Quinta", text: "Amplios jardines para disfrutar mixiotes.", link: genMapLink("La Quinta Zacatlan") },
+                { title: "Café del Zócalo", text: "Maravilloso para desayunar bajo los arcos.", link: genMapLink("Cafe del Zocalo Zacatlan") },
+                { title: "Rincón de la Abuela", text: "Comida 100% hogareña y reconfortante para el frío.", link: genMapLink("Rincón de la Abuela Zacatlan") },
+                { title: "La Manzana", text: "Crepas y postres elaborados con las manzanas locales.", link: genMapLink("La Manzana Zacatlan") },
+                { title: "El Agave", text: "Buen ambiente nocturno con antojitos mexicanos.", link: genMapLink("El Agave Zacatlan") },
+                { title: "Los Portales", text: "Cenas ligeras en la tranquilidad del centro.", link: genMapLink("Los Portales Zacatlan") },
+                { title: "Mercado Municipal", text: "El reino del mole poblano espeso y tlacoyos.", link: genMapLink("Mercado Municipal Zacatlan") }
+            ],
+            lodging: [
+                { title: "Una Pizca de Magia", text: "Cabañas rústicas inmersas en la densa naturaleza.", link: genMapLink("Una Pizca de Magia Zacatlan") },
+                { title: "Posada Don Ramón", text: "Clásico, elegante y sumamente céntrico.", link: genMapLink("Posada Don Ramon Zacatlan") },
+                { title: "Los Jilgueros", text: "Vista y niebla asomando directamente por la ventana.", link: genMapLink("Cabañas Los Jilgueros") },
+                { title: "Hotel El Mirador", text: "Arquitectura moderna en la orilla del precipicio.", link: genMapLink("Hotel El Mirador Zacatlan") },
+                { title: "Hotel Campestre", text: "Seguras áreas verdes, recomendado para familias.", link: genMapLink("Hotel Campestre Zacatlan") },
+                { title: "Posada Los Murales", text: "Confort rodeado del arte vitromural del pueblo.", link: genMapLink("Posada Los Murales Zacatlan") },
+                { title: "El Rincón", text: "Cabañas escondidas para una escapada silenciosa.", link: genMapLink("Cabañas El Rincón Zacatlan") },
+                { title: "Hotel San Carlos", text: "Práctico, económico y con gran trato personal.", link: genMapLink("Hotel San Carlos Zacatlan") },
+                { title: "Posada de la Manzana", text: "Temática frutal muy bien ubicada en la plaza.", link: genMapLink("Posada de la Manzana Zacatlan") },
+                { title: "Glamping Zacatlán", text: "Duerme bajo las estrellas en domos calientitos.", link: genMapLink("Glamping Zacatlán") }
+            ]
+        },
+        {
+            id: 18, name: "Chignahuapan", state: "Puebla", category: "Agua", distance: "3 horas", weather: "Frío con Neblina",
+            desc: "Pueblo rodeado de neblina espesa y manantiales. Epicentro de aguas termales curativas, cascadas de gran altura y esferas decorativas.",
+            acts: [
+                { icon: "fa-hot-tub-person", title: "Aguas Termales", text: "Sumérgete en piscinas curativas de manantiales calientes." },
+                { icon: "fa-water", title: "Salto Quetzalapan", text: "Cascada impresionante de 200 metros." },
+                { icon: "fa-church", title: "Basílica y Kiosco", text: "Admira la Virgen gigante y el kiosco estilo mudéjar." },
+                { icon: "fa-sailboat", title: "Laguna de Chignahuapan", text: "Perfecta para paseos en bote entre la neblina." },
+                { icon: "fa-snowflake", title: "Talleres de Esferas", text: "Admira el arte del vidrio soplado local." },
+                { icon: "fa-person-hiking", title: "Presa de Tenango", text: "Picnic pacífico junto a este cuerpo de agua frío." },
+                { icon: "fa-bicycle", title: "Rodada Laguna", text: "Circuito de asfalto veloz alrededor de la laguna." },
+                { icon: "fa-mountain", title: "Miradores de la Sierra", text: "Sube a las colinas para ver la neblina cubriendo el pueblo." },
+                { icon: "fa-palette", title: "Alfarería Barro", text: "Visita talleres locales que crean grandes cazuelas rojas." },
+                { icon: "fa-horse", title: "Paseo a Caballo", text: "Renta caballos en los alrededores de la cascada." }
+            ],
+            food: [
+                { title: "El Rincón Mexicano", text: "Perfecto para tlacoyos gigantes y comida poblana.", link: genMapLink("El Rincon Mexicano Chignahuapan") },
+                { title: "La Parroquia", text: "Exquisito pan de queso poblano calientito.", link: genMapLink("Panaderia La Parroquia Chignahuapan") },
+                { title: "La Casona", text: "Alta gastronomía mexicana con estilo colonial.", link: genMapLink("La Casona de Chignahuapan") },
+                { title: "Mercado Municipal", text: "Puestos dominicales especializados en barbacoa.", link: genMapLink("Mercado Municipal Chignahuapan") },
+                { title: "El Paraíso", text: "Mariscos y platillos variados para familia.", link: genMapLink("El Paraiso Chignahuapan") },
+                { title: "Los Sabores", text: "Antojitos y cenas muy calientitas frente al quiosco.", link: genMapLink("Los Sabores Chignahuapan") },
+                { title: "Restaurante Termales", text: "Muy práctico si te hospedas en el balneario.", link: genMapLink("Restaurante de las Aguas Termales") },
+                { title: "La Tía", text: "Fonda de desayunos muy mexicanos y abundantes.", link: genMapLink("La Tía Chignahuapan") },
+                { title: "El Kiosco", text: "Ideal para tomar café o chocolate viendo llover.", link: genMapLink("El Kiosco Chignahuapan") },
+                { title: "Los Portales", text: "Sazón de hogar, comida corrida a gran precio.", link: genMapLink("Los Portales Chignahuapan") }
+            ],
+            lodging: [
+                { title: "Hotel Aguas Termales", text: "Acceso a piscinas termales privadas en habitación.", link: genMapLink("Hotel Aguas Termales Chignahuapan") },
+                { title: "9 Manantiales", text: "Diseño contemporáneo de lujo frente a la laguna.", link: genMapLink("9 Manantiales Chignahuapan") },
+                { title: "Cabañas Capulina", text: "Familiar, en honor al famoso comediante oriundo.", link: genMapLink("Cabañas Capulina") },
+                { title: "Las Nubes", text: "Estancia privada rodeada de árboles.", link: genMapLink("Cabañas Las Nubes Chignahuapan") },
+                { title: "El Cristo", text: "Opción confiable, buen servicio y mucho espacio.", link: genMapLink("Hotel El Cristo Chignahuapan") },
+                { title: "Symer", text: "Habitaciones modernas e impecables en la zona céntrica.", link: genMapLink("Hotel Symer Chignahuapan") },
+                { title: "La Esmeralda", text: "Posada de tradición, económica y confortable.", link: genMapLink("Posada La Esmeralda Chignahuapan") },
+                { title: "Hotel Central", text: "Camas calientitas y ubicación para ir a pie.", link: genMapLink("Hotel Central Chignahuapan") },
+                { title: "Don Ramón", text: "Sencillo, rústico y sumamente limpio.", link: genMapLink("Posada Don Ramon Chignahuapan") },
+                { title: "Cabañas del Bosque", text: "Aislamiento si quieres convivir solo con pinos.", link: genMapLink("Cabañas Del Bosque Chignahuapan") }
+            ]
+        }
+    ];
+
+    const statesFilters = ["Todos", "Estado de México", "Ciudad de México", "Hidalgo", "Querétaro", "Puebla", "Oaxaca", "San Luis Potosí"];
+    
+    const filterContainer = document.getElementById('filterContainer');
+    const catalogGrid = document.getElementById('catalogGrid');
+    let currentFilter = "Todos";
+
+    function renderFilters() {
+        filterContainer.innerHTML = '';
+        statesFilters.forEach(state => {
+            const btn = document.createElement('button');
+            btn.className = `filter-btn ${state === currentFilter ? 'active' : ''}`;
+            btn.innerHTML = state === "Todos" ? '<i class="fa-solid fa-earth-americas"></i> Todos los Destinos' : `<i class="fa-solid fa-map-pin"></i> ${state}`;
+            btn.onclick = () => {
+                currentFilter = state;
+                renderFilters();
+                filterCatalog();
+            };
+            filterContainer.appendChild(btn);
+        });
+    }
+
+    function renderCatalog(items) {
+        catalogGrid.innerHTML = '';
+        if(items.length === 0) {
+            catalogGrid.innerHTML = '<p style="grid-column: 1/-1; text-align:center; padding: 3rem; color: #6B7280; font-size: 1.2rem;"><i class="fa-solid fa-magnifying-glass" style="font-size:2rem; margin-bottom:1rem; display:block;"></i> Aún estamos explorando opciones.<br>¡Intenta con otra búsqueda!</p>';
+            return;
+        }
+
+        const visitedTowns = getVisitedTowns();
+
+        items.forEach(pueblo => {
+            const isVisited = visitedTowns.includes(pueblo.id);
+            const visitedBadge = isVisited ? `<span class="badge badge-visited"><i class="fa-solid fa-check"></i> Visitado</span>` : '';
+
+            const cardHTML = `
+                <div class="card" onclick="openModal(${pueblo.id})">
+                    <div class="card-content">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">${pueblo.name}</h3>
+                                <p class="card-state"><i class="fa-solid fa-map-pin" style="color:var(--primary); font-size:0.8rem; margin-right:4px;"></i>${pueblo.state}</p>
+                            </div>
+                            <div style="text-align:right;">
+                                <span class="badge">${pueblo.category}</span>
+                                <div style="margin-top:0.5rem;">${visitedBadge}</div>
+                            </div>
+                        </div>
+                        <div class="card-meta">
+                            <span><i class="fa-solid fa-car"></i> ${pueblo.distance}</span>
+                            <span><i class="fa-solid fa-cloud-sun"></i> ${pueblo.weather}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            catalogGrid.insertAdjacentHTML('beforeend', cardHTML);
+        });
+    }
+
+    function filterCatalog() {
+        const searchVal = document.getElementById('searchInput').value.toLowerCase();
+        
+        const filtered = catalogData.filter(p => {
+            const matchesSearch = p.name.toLowerCase().includes(searchVal) || p.state.toLowerCase().includes(searchVal);
+            const matchesState = currentFilter === "Todos" || p.state === currentFilter;
+            return matchesSearch && matchesState;
+        });
+
+        renderCatalog(filtered);
+    }
+
+    // --- Memoria de Viajes (LocalStorage) ---
+    function getVisitedTowns() {
+        return JSON.parse(localStorage.getItem('magiaMx_visitedTowns')) || [];
+    }
+    function saveVisitedTowns(towns) {
+        localStorage.setItem('magiaMx_visitedTowns', JSON.stringify(towns));
+    }
+    function getCompletedActivities() {
+        return JSON.parse(localStorage.getItem('magiaMx_completedActivities')) || {};
+    }
+    function saveCompletedActivities(acts) {
+        localStorage.setItem('magiaMx_completedActivities', JSON.stringify(acts));
+    }
+
+    let currentOpenTownId = null;
+
+    function toggleTownVisited() {
+        if (!currentOpenTownId) return;
+        let visited = getVisitedTowns();
+        const btn = document.getElementById('btnVisitTown');
+        
+        if (visited.includes(currentOpenTownId)) {
+            visited = visited.filter(id => id !== currentOpenTownId);
+            btn.classList.remove('active');
+            btn.innerHTML = '<i class="fa-regular fa-circle-check"></i> Marcar como Visitado';
+        } else {
+            visited.push(currentOpenTownId);
+            btn.classList.add('active');
+            btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> ¡Visitado!';
+        }
+        saveVisitedTowns(visited);
+        filterCatalog(); 
+    }
+
+    function toggleActivity(actIndex) {
+        if (!currentOpenTownId) return;
+        let completed = getCompletedActivities();
+        if (!completed[currentOpenTownId]) completed[currentOpenTownId] = [];
+        
+        if (completed[currentOpenTownId].includes(actIndex)) {
+            completed[currentOpenTownId] = completed[currentOpenTownId].filter(i => i !== actIndex);
+        } else {
+            completed[currentOpenTownId].push(actIndex);
+        }
+        saveCompletedActivities(completed);
+        
+        const container = document.getElementById(`act-container-${actIndex}`);
+        const checkbox = document.getElementById(`act-check-${actIndex}`);
+        if (completed[currentOpenTownId].includes(actIndex)) {
+            container.classList.add('activity-done');
+            checkbox.checked = true;
+        } else {
+            container.classList.remove('activity-done');
+            checkbox.checked = false;
+        }
+    }
+
+    const modal = document.getElementById('detailModal');
+    
+    function openModal(id) {
+        currentOpenTownId = id;
+        const pueblo = catalogData.find(p => p.id === id);
+        if(!pueblo) return;
+        
+        const visitedTowns = getVisitedTowns();
+        const btnVisit = document.getElementById('btnVisitTown');
+        if (visitedTowns.includes(id)) {
+            btnVisit.classList.add('active');
+            btnVisit.innerHTML = '<i class="fa-solid fa-check-circle"></i> ¡Visitado!';
+        } else {
+            btnVisit.classList.remove('active');
+            btnVisit.innerHTML = '<i class="fa-regular fa-circle-check"></i> Marcar como Visitado';
+        }
+
+        document.getElementById('modalTitle').innerText = pueblo.name;
+        document.getElementById('modalState').innerHTML = `<i class="fa-solid fa-map-pin" style="color:var(--primary); margin-right:5px;"></i> ${pueblo.state}`;
+        
+        document.getElementById('modalTags').innerHTML = `
+            <span class="tag"><i class="fa-solid fa-car"></i> ${pueblo.distance}</span>
+            <span class="tag"><i class="fa-solid fa-cloud-sun"></i> ${pueblo.weather}</span>
+            <span class="tag"><i class="fa-solid fa-star"></i> ${pueblo.category}</span>
+        `;
+
+        const ytLink = "https://www.youtube.com/results?search_query=Recorrido+Pueblo+Magico+" + encodeURIComponent(pueblo.name + " " + pueblo.state);
+        
+        document.getElementById('modalDescContainer').innerHTML = `
+            <p class="desc-text">${pueblo.desc}</p>
+            <a href="${ytLink}" target="_blank" class="btn-youtube">
+                <i class="fa-brands fa-youtube"></i> Descubrir en YouTube
+            </a>
+        `;
+
+        const completedActs = getCompletedActivities()[id] || [];
+        document.getElementById('modalActs').innerHTML = pueblo.acts.map((a, index) => {
+            const isDone = completedActs.includes(index);
+            return `
+            <div class="activity-checkbox-container ${isDone ? 'activity-done' : ''}" id="act-container-${index}" onclick="toggleActivity(${index})">
+                <input type="checkbox" id="act-check-${index}" ${isDone ? 'checked' : ''} onclick="event.stopPropagation(); toggleActivity(${index});">
+                <i class="fa-solid ${a.icon} main-icon"></i>
+                <div class="list-item-content">
+                    <h4>${a.title}</h4>
+                    <p>${a.text}</p>
+                </div>
+            </div>
+            `;
+        }).join('');
+
+        document.getElementById('modalFood').innerHTML = pueblo.food.map(f => `
+            <div class="list-item">
+                <i class="fa-solid fa-utensils main-icon"></i>
+                <div class="list-item-content">
+                    <h4>${f.title}</h4>
+                    <p>${f.text}</p>
+                    <a href="${f.link}" target="_blank" class="ext-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> Ver opciones y reseñas</a>
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById('modalLodging').innerHTML = pueblo.lodging.map(l => `
+            <div class="list-item">
+                <i class="fa-solid fa-bed main-icon"></i>
+                <div class="list-item-content">
+                    <h4>${l.title}</h4>
+                    <p>${l.text}</p>
+                    <a href="${l.link}" target="_blank" class="ext-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> Consultar disponibilidad</a>
+                </div>
+            </div>
+        `).join('');
+
+        document.querySelector('.modal-content').scrollTop = 0;
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden'; 
+    }
+
+    function closeModal(e) {
+        if (e.target === modal || e.currentTarget.classList.contains('btn-close')) {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function scrollToSection(id) {
+        const el = document.getElementById(id);
+        if (el) {
+            document.querySelector('.modal-content').scrollTo({
+                top: el.offsetTop - 20,
+                behavior: 'smooth'
+            });
+        }
+    }
+
+    window.onload = () => {
+        renderFilters();
+        renderCatalog(catalogData);
+    };
+
+</script>
+</body>
+</html>
